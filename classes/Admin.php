@@ -1,0 +1,250 @@
+<?php
+/**
+ * Admin Class — extends User
+ * AgriMarket Solutions
+ */
+
+require_once __DIR__ . '/User.php';
+
+class Admin extends User {
+
+    // ── Dashboard Stats ───────────────────────────────────────
+
+    /** Returns key platform statistics for the admin dashboard */
+    public function getStats(): array {
+        $stats = [];
+
+        // Total users by role (multidimensional array result)
+        $stmt = $this->db->query(
+            "SELECT role, COUNT(*) AS total FROM USER GROUP BY role"
+        );
+        $byRole = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $byRole[$row['role']] = (int)$row['total'];
+        }
+        $stats['users_by_role'] = $byRole;
+        $stats['total_users']   = array_sum($byRole);
+
+        // Orders
+        $stats['total_orders']  = (int)$this->db->query("SELECT COUNT(*) FROM `ORDER`")->fetchColumn();
+        $stats['pending_orders'] = (int)$this->db->query(
+            "SELECT COUNT(*) FROM `ORDER` WHERE status = 'pending'"
+        )->fetchColumn();
+
+        // Revenue
+        $stats['total_revenue'] = (float)$this->db->query(
+            "SELECT COALESCE(SUM(amount),0) FROM PAYMENT WHERE status = 'completed'"
+        )->fetchColumn();
+
+        // Products
+        $stats['total_products'] = (int)$this->db->query(
+            "SELECT COUNT(*) FROM PRODUCT WHERE is_active = 1"
+        )->fetchColumn();
+
+        // Pending vendor approvals
+        $stats['pending_vendors'] = (int)$this->db->query(
+            "SELECT COUNT(*) FROM VENDOR WHERE is_approved = 0"
+        )->fetchColumn();
+
+        // Pending reviews
+        $stats['pending_reviews'] = (int)$this->db->query(
+            "SELECT COUNT(*) FROM REVIEW WHERE status = 'pending'"
+        )->fetchColumn();
+
+        return $stats;
+    }
+
+    // ── User Management ───────────────────────────────────────
+
+    /** Return paginated user list with optional role/search filter */
+    public function getUsers(int $page = 1, int $perPage = 20, array $filters = []): array {
+        $where  = ['1=1'];
+        $params = [];
+
+        if (!empty($filters['role'])) {
+            $where[]  = 'role = ?';
+            $params[] = $filters['role'];
+        }
+        if (!empty($filters['search'])) {
+            $where[]  = '(username LIKE ? OR email LIKE ?)';
+            $like     = '%' . $filters['search'] . '%';
+            $params[] = $like;
+            $params[] = $like;
+        }
+
+        $sql   = 'SELECT * FROM USER WHERE ' . implode(' AND ', $where)
+               . ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
+        $params[] = $perPage;
+        $params[] = ($page - 1) * $perPage;
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    /** Toggle a user's active status */
+    public function setUserActive(int $userId, bool $active): bool {
+        $stmt = $this->db->prepare('UPDATE USER SET is_active = ? WHERE user_id = ?');
+        return $stmt->execute([(int)$active, $userId]);
+    }
+
+    /** Change a user's role */
+    public function changeUserRole(int $userId, string $role): bool {
+        if (!in_array($role, ROLES)) return false;
+        $stmt = $this->db->prepare('UPDATE USER SET role = ? WHERE user_id = ?');
+        return $stmt->execute([$role, $userId]);
+    }
+
+    // ── Vendor Management ─────────────────────────────────────
+
+    /** Return vendors pending approval */
+    public function getPendingVendors(): array {
+        $stmt = $this->db->query(
+            'SELECT v.*, u.username, u.email, u.first_name, u.last_name, u.phone
+             FROM VENDOR v JOIN USER u ON v.user_id = u.user_id
+             WHERE v.is_approved = 0 ORDER BY v.created_at ASC'
+        );
+        return $stmt->fetchAll();
+    }
+
+    /** Return all vendors */
+    public function getAllVendors(): array {
+        $stmt = $this->db->query(
+            'SELECT v.*, u.username, u.email, u.first_name, u.last_name
+             FROM VENDOR v JOIN USER u ON v.user_id = u.user_id
+             ORDER BY v.is_approved DESC, v.created_at DESC'
+        );
+        return $stmt->fetchAll();
+    }
+
+    /** Approve or reject a vendor */
+    public function setVendorApproval(int $vendorId, bool $approve): bool {
+        $stmt = $this->db->prepare('UPDATE VENDOR SET is_approved = ? WHERE vendor_id = ?');
+        return $stmt->execute([(int)$approve, $vendorId]);
+    }
+
+    // ── Reports ───────────────────────────────────────────────
+
+    /**
+     * Sales report: returns multidimensional array of daily sales
+     * within a date range.
+     */
+    public function generateSalesReport(string $startDate, string $endDate): array {
+        $stmt = $this->db->prepare(
+            "SELECT DATE(o.created_at) AS sale_date,
+                    COUNT(DISTINCT o.order_id) AS order_count,
+                    SUM(o.total_amount) AS revenue
+             FROM `ORDER` o
+             WHERE o.status = 'delivered'
+               AND DATE(o.created_at) BETWEEN ? AND ?
+             GROUP BY DATE(o.created_at)
+             ORDER BY sale_date ASC"
+        );
+        $stmt->execute([$startDate, $endDate]);
+        return $stmt->fetchAll();
+    }
+
+    /** Top-selling products */
+    public function getTopProducts(int $limit = 10): array {
+        $stmt = $this->db->prepare(
+            "SELECT p.name, p.product_id,
+                    SUM(oi.quantity) AS units_sold,
+                    SUM(oi.subtotal) AS total_revenue
+             FROM ORDER_ITEM oi
+             JOIN PRODUCT p ON oi.product_id = p.product_id
+             GROUP BY p.product_id
+             ORDER BY units_sold DESC
+             LIMIT ?"
+        );
+        $stmt->execute([$limit]);
+        return $stmt->fetchAll();
+    }
+
+    /** Revenue by category */
+    public function getRevenueByCategory(): array {
+        $stmt = $this->db->query(
+            "SELECT c.name AS category, SUM(oi.subtotal) AS revenue
+             FROM ORDER_ITEM oi
+             JOIN PRODUCT p  ON oi.product_id  = p.product_id
+             JOIN CATEGORY c ON p.category_id  = c.category_id
+             GROUP BY c.category_id
+             ORDER BY revenue DESC"
+        );
+        return $stmt->fetchAll();
+    }
+
+    // ── Article Management ────────────────────────────────────
+
+    /** Get all articles for admin management view */
+    public function getAllArticles(): array {
+        $stmt = $this->db->query(
+            'SELECT a.*, u.username AS author_name
+             FROM ARTICLE a JOIN USER u ON a.author_id = u.user_id
+             ORDER BY a.created_at DESC'
+        );
+        return $stmt->fetchAll();
+    }
+
+    /** Toggle article publish status */
+    public function setArticleStatus(int $articleId, string $status): bool {
+        $stmt = $this->db->prepare('UPDATE ARTICLE SET status = ? WHERE article_id = ?');
+        return $stmt->execute([$status, $articleId]);
+    }
+
+    /** Delete an article */
+    public function deleteArticle(int $articleId): bool {
+        $stmt = $this->db->prepare('DELETE FROM ARTICLE WHERE article_id = ?');
+        return $stmt->execute([$articleId]);
+    }
+
+    // ── Review Moderation ─────────────────────────────────────
+
+    /** Get pending reviews */
+    public function getPendingReviews(): array {
+        $stmt = $this->db->query(
+            "SELECT r.*, u.username AS reviewer,
+                    COALESCE(p.name,'') AS product_name,
+                    COALESCE(v.business_name,'') AS vendor_name
+             FROM REVIEW r
+             JOIN USER u ON r.customer_id = u.user_id
+             LEFT JOIN PRODUCT p ON r.product_id = p.product_id
+             LEFT JOIN VENDOR v  ON r.vendor_id   = v.vendor_id
+             WHERE r.status = 'pending'
+             ORDER BY r.created_at ASC"
+        );
+        return $stmt->fetchAll();
+    }
+
+    /** Approve or reject a review */
+    public function moderateReview(int $reviewId, string $status): bool {
+        $stmt = $this->db->prepare("UPDATE REVIEW SET status = ? WHERE review_id = ?");
+        return $stmt->execute([$status, $reviewId]);
+    }
+
+    // ── Staff Tasks ───────────────────────────────────────────
+
+    /** Assign a task to a staff member */
+    public function assignTask(array $data): int {
+        $stmt = $this->db->prepare(
+            'INSERT INTO STAFF_TASK (assigned_to, assigned_by, title, description, priority, due_date)
+             VALUES (?, ?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([
+            $data['assigned_to'],
+            $data['assigned_by'],
+            $data['title'],
+            $data['description'] ?? null,
+            $data['priority']    ?? 'medium',
+            $data['due_date']    ?? null,
+        ]);
+        return (int)$this->db->lastInsertId();
+    }
+
+    /** Get all staff for task assignment dropdown */
+    public function getStaffList(): array {
+        $stmt = $this->db->query(
+            "SELECT user_id, username, first_name, last_name FROM USER WHERE role = 'staff' AND is_active = 1"
+        );
+        return $stmt->fetchAll();
+    }
+}

@@ -1,0 +1,59 @@
+/* ============================================================
+   AgriMarket — Vendor Panel Extra Styles
+   ============================================================ */
+
+/* Override card padding for product image row */
+.product-form-card .card-body .form-group input[type="file"] {
+    border: 2px dashed var(--border);
+    padding: .75rem;
+    border-radius: 6px;
+    background: #fafafa;
+    cursor: pointer;
+}
+.product-form-card .card-body .form-group input[type="file"]:hover {
+    border-color: var(--green-light);
+    background: #f1f8e9;
+}
+
+/* Vendor-only: dashboard hero strip */
+.vendor-hero-strip {
+    background: linear-gradient(90deg, var(--green-dark) 0%, var(--green) 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1.25rem 1.75rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.vendor-hero-strip h2 { font-size: 1.3rem; }
+.vendor-hero-strip p  { font-size: .88rem; opacity: .85; }
+
+/* Upload zone */
+.upload-drop-zone {
+    border: 3px dashed var(--green-light);
+    border-radius: 10px;
+    padding: 2.5rem;
+    text-align: center;
+    color: var(--muted);
+    margin-top: 1rem;
+    background: #f9fdf9;
+    transition: background .2s;
+}
+.upload-drop-zone:hover { background: #f1f8e9; }
+.upload-drop-zone .drop-icon { font-size: 2.5rem; margin-bottom: .5rem; }
+
+/* Vendor subscription page */
+.sub-info-row { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.sub-info-card {
+    background: #f9fdf9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .85rem 1.25rem;
+    flex: 1;
+    min-width: 180px;
+}
+.sub-info-card strong { display: block; font-size: 1.1rem; color: var(--green-dark); }
+.sub-info-card span { font-size: .82rem; color: var(--muted); }

@@ -1,0 +1,304 @@
+# AgriMarket Solutions — Project Plan & TODO Checklist
+
+> **University Assignment** | PHP E-Commerce Web Application  
+> **Stack:** Pure PHP (OOP) · MySQL · HTML · CSS · JavaScript  
+> **No external libraries or frameworks permitted**
+
+---
+
+## What We're Building
+
+AgriMarket Solutions is a full-featured agricultural e-commerce platform that connects farmers and multi-vendors with buyers. The platform serves as both a digital marketplace and an agricultural knowledge hub.
+
+### Domain & Product Categories
+
+The marketplace specialises in agricultural products:
+
+- **Livestock** — cattle, poultry, hogs
+- **Crops** — corn, soybeans, hay
+- **Edible Forestry Products** — almonds, walnuts
+- **Dairy** — milk products
+- **Fish Farming** — farmed fish, seafood
+- **Miscellaneous** — honey, beeswax, etc.
+
+### User Roles
+
+| Role | Description |
+| --- | --- |
+| **Customer** | Browses products, adds to cart, places orders, writes reviews |
+| **Vendor** | Lists agricultural products, manages inventory, tracks orders, chooses subscription tier |
+| **Staff** | Assigned tasks by admin, manages content (articles), moderate reviews |
+| **Admin** | Full platform control — users, vendors, reports, system settings |
+
+### Key Architectural Decisions
+
+- Single `USER` table with `role` ENUM — no separate role tables
+- Vendors self-register; admin must approve before their products are visible
+- Payments are mock-simulated (no real gateway) — credit/debit card, mobile payment, bank transfer, cash on delivery forms
+- Notifications are in-app only (stored in DB, shown in notification inbox)
+- Product comparison is session-based (no extra DB table)
+- Bulk product upload uses CSV file parsing (demonstrates file/directory operations)
+- 13 web pages total — modals and tabs used to consolidate features within the 10–15 page limit
+
+---
+
+## Database Schema (14 Tables)
+
+| Table | Purpose |
+| --- | --- |
+| `USER` | All roles: admin, staff, vendor, customer |
+| `VENDOR` | Vendor business profile, approval status, subscription tier |
+| `CATEGORY` | Product categories (self-referencing for subcategories) |
+| `PRODUCT` | Listings with specs, packaging, pricing, stock |
+| `ORDER` | Customer orders with 7-state status flow |
+| `ORDER_ITEM` | Line items per order (vendor-level) |
+| `ORDER_TRACKING` | Status change history for real-time tracking |
+| `CART` | Per-user cart items (unique user+product constraint) |
+| `PAYMENT` | Mock payment records (1:1 with ORDER) |
+| `REVIEW` | Product AND vendor reviews (discriminated by `review_type`) |
+| `NOTIFICATION` | In-app notifications (order, low-stock, promo, task, system) |
+| `STAFF_TASK` | Tasks assigned by admin to staff with priority & status |
+| `SUBSCRIPTION` | Tier lookup table (basic / standard / premium) |
+| `ARTICLE` | Knowledge hub articles (farming techniques, market pricing) |
+
+---
+
+## OOP Class Hierarchy
+
+```text
+User (base class)
+├── properties: user_id, username, email, role, is_active
+├── methods: login(), logout(), getProfile(), updateProfile(), hashPassword()
+│
+├── Admin extends User
+│   └── getStats(), manageUsers(), approveVendor(), generateReport(), manageArticles()
+│
+├── Staff extends User
+│   └── getTasks(), updateTask(), getPerformance(), moderateReview()
+│
+├── Vendor extends User
+│   └── getProducts(), getOrders(), getSubscription(), bulkUploadFromCSV()
+│
+└── Customer extends User
+    └── getCart(), placeOrder(), getOrderHistory(), reorder(), savePreference()
+
+Product       — getAll($filters), getById(), create(), update(), delete(), search(), compare()
+Order         — create(), updateStatus(), getByCustomer(), getByVendor(), getTracking()
+Cart          — add(), update(), remove(), getItems(), clear(), getTotal()
+Review        — create(), moderate(), getByProduct(), getByVendor(), getAverageRating()
+Payment       — create(), updateStatus(), mockProcess($method)
+Notification  — create(), markRead(), getUnread(), getAll()
+Article       — getAll(), getById(), create(), update(), delete(), incrementViews()
+```
+
+---
+
+## Page Map (13 Pages)
+
+| # | File | Access | Features |
+| --- | --- | --- | --- |
+| 1 | `index.php` | All | Hero banner, featured products, category grid |
+| 2 | `auth/login.php` | Guest | Login form, redirect by role |
+| 3 | `auth/register.php` | Guest | Customer + Vendor registration (type selector) |
+| 4 | `pages/shop.php` | All | Catalog, search, filter, compare panel |
+| 5 | `pages/product.php` | All | Product detail, specs, reviews (write review modal) |
+| 6 | `pages/cart.php` | Customer | Cart, comparison table modal |
+| 7 | `pages/checkout.php` | Customer | Checkout, payment form, order confirmation |
+| 8 | `pages/orders.php` | Customer | Order history, reorder, tracking timeline modal |
+| 9 | `pages/profile.php` | All auth | Profile settings, notifications, preferences (tabs) |
+| 10 | `pages/knowledge.php` | All | Article listing + inline/modal article reader |
+| 11 | `admin/dashboard.php` | Admin | Stats, users, vendor approval, reports, articles (tabs) |
+| 12 | `vendor_panel/dashboard.php` | Vendor | Products, bulk upload, orders, subscription (tabs) |
+| 13 | `staff/dashboard.php` | Staff | Tasks, performance tracking (tabs + modals) |
+
+**Not counted as pages:** `auth/logout.php` (redirect script), `api/*.php` (JSON endpoints)
+
+---
+
+## Coursework Requirements Coverage
+
+| Requirement | Implementation |
+| --- | --- |
+| Variables | Used throughout all pages and class methods |
+| Constants | `config/constants.php` — SITE_NAME, TAX_RATE, UPLOAD_DIR, LOW_STOCK_THRESHOLD, ROLES[], AGRI_CATEGORIES[] |
+| 1D Arrays | Role list, category list, payment methods, status options arrays |
+| Multidimensional arrays | Report data, parsed CSV rows, order items, product comparison list |
+| Strings | `slugify()`, `sanitize()`, `formatCurrency()`, `truncateText()` in `functions.php` |
+| Files & Directories | CSV bulk upload (fopen/fgetcsv), image file upload (move_uploaded_file), directory existence check (is_dir/mkdir) |
+| OOP classes | 12 class files in `classes/` |
+| Inheritance | Admin/Staff/Vendor/Customer all extend User |
+| Conditionals | Role guards, stock checks, payment routing, status validation |
+| Loops | Product listings, cart iteration, CSV row processing, report generation |
+| Functions | Utility function library in `includes/functions.php` |
+| Role-based access | `auth_check.php` required on every protected page |
+| Footer on every page | `includes/footer.php` — "This is a fictitious business created for [Course Name], [University]" |
+| All pages linked | Navigation + role-specific dashboards + breadcrumbs |
+| MySQL storage | All data persisted across 14 tables |
+| No external libraries | Pure PHP/HTML/CSS/JS only |
+
+---
+
+## TODO Checklist
+
+### Stage 1 — Database
+
+- [x] Write `database/schema.sql` (all 14 tables, InnoDB, utf8mb4, FK constraints)
+- [x] Write `database/seed.sql` (sample data: 6 users, 2 vendors, 12 categories, 15 products, orders, reviews, articles)
+- [x] Test schema imports cleanly with no errors
+
+### Stage 2 — Configuration & Infrastructure
+
+- [x] `config/database.php` — PDO singleton connection class
+- [x] `config/constants.php` — all app-wide constants and arrays
+- [x] `includes/functions.php` — utility functions (slugify, sanitize, formatCurrency, truncateText, redirect, flashMessage)
+- [x] `includes/auth_check.php` — `require_role($role)` and `is_logged_in()` helpers
+- [x] `includes/header.php` — `<head>`, meta, CSS links
+- [x] `includes/footer.php` — fictitious business disclaimer, links
+- [x] `includes/nav.php` — role-aware navigation bar
+- [x] Create `uploads/products/`, `uploads/avatars/`, `uploads/csv/` directories with `.gitkeep`
+
+### Stage 3 — OOP Classes
+
+- [x] `classes/User.php` — base class
+- [x] `classes/Admin.php` — extends User
+- [x] `classes/Staff.php` — extends User
+- [x] `classes/Vendor.php` — extends User
+- [x] `classes/Customer.php` — extends User
+- [x] `classes/Product.php`
+- [x] `classes/Cart.php`
+- [x] `classes/Order.php`
+- [x] `classes/Payment.php`
+- [x] `classes/Review.php`
+- [x] `classes/Notification.php`
+- [x] `classes/Article.php`
+
+### Stage 4 — Authentication Pages
+
+- [x] `auth/register.php` — customer/vendor registration form + PHP handler
+- [x] `auth/login.php` — login form + session creation + role-based redirect
+- [x] `auth/logout.php` — session destroy + redirect
+
+### Stage 5 — Public Pages
+
+- [x] `index.php` — home/landing page (hero, featured products, categories)
+- [x] `pages/shop.php` — product catalog, search, filter by category/price, comparison panel
+- [x] `pages/product.php` — product detail, specs, packaging, add to cart, reviews, vendor info
+- [x] `pages/knowledge.php` — article listing, article reader (inline expand or modal)
+
+### Stage 6 — Customer Pages
+
+- [x] `pages/cart.php` — cart items, quantities, remove, totals, comparison modal
+- [x] `pages/checkout.php` — address form, payment method selection (mock), order summary, confirmation
+- [x] `pages/orders.php` — order history table, reorder button, tracking timeline modal
+- [x] `pages/profile.php` — profile edit form, notification inbox, saved preferences (tabs)
+
+### Stage 7 — Admin Panel
+
+- [x] `admin/dashboard.php`
+  - [x] Tab: Dashboard stats (total users, orders, revenue, top products)
+  - [x] Tab: User management (list, activate/deactivate, change role)
+  - [x] Tab: Vendor approval (pending vendors list, approve/reject)
+  - [x] Tab: Sales reports (date range filter, revenue by category, popular products)
+  - [x] Tab: Articles management (list, publish/draft, delete)
+
+### Stage 8 — Vendor Panel
+
+- [x] `vendor_panel/dashboard.php`
+  - [x] Tab: Product list (CRUD, activate/deactivate)
+  - [x] Tab: Add/Edit product (modal or inline form)
+  - [x] Tab: Bulk upload (CSV file upload, parse & insert, error reporting)
+  - [x] Tab: Orders (orders containing vendor's products, update fulfillment status)
+  - [x] Tab: Subscription tier (current plan, upgrade options, mock payment)
+
+### Stage 9 — Staff Panel
+
+- [x] `staff/dashboard.php`
+  - [x] Tab: My tasks (list, filter by status/priority, mark complete)
+  - [x] Tab: Performance stats (tasks completed, on-time rate)
+  - [x] Modal: Task detail / update notes
+
+### Stage 10 — AJAX API Endpoints
+
+- [x] `api/cart.php` — add, update quantity, remove item (JSON response)
+- [x] `api/search.php` — live product search suggestions (JSON)
+- [x] `api/compare.php` — add/remove from comparison session list (JSON)
+- [x] `api/notifications.php` — mark notification as read, get unread count, order detail HTML (JSON)
+
+### Stage 11 — Assets (CSS & JS)
+
+- [x] `assets/css/style.css` — global layout, typography, cards, modals, responsive
+- [x] `assets/css/admin.css` — admin panel tab layout, tables, stat cards
+- [x] `assets/css/vendor.css` — vendor panel specific styles
+- [x] `assets/js/main.js` — modal open/close, tab switching, flash messages, live search
+- [x] `assets/js/cart.js` — AJAX cart operations, cart count badge update
+- [x] `assets/js/compare.js` — add to compare, comparison table render, session management
+
+### Stage 12 — Final Review
+
+- [ ] Verify all 13 pages are linked to each other via navigation
+- [ ] Confirm footer appears on all 13 pages with university disclaimer
+- [ ] Test all 4 role logins (admin, staff, vendor, customer)
+- [ ] Verify role guards block unauthorised access
+- [ ] Test order flow end-to-end (add to cart → checkout → payment mock → order confirmation → order tracking)
+- [ ] Test CSV bulk upload with sample file
+- [ ] Test product comparison (add 2+ products, view comparison table)
+- [ ] Verify low-stock notification triggers when stock drops below threshold
+- [ ] Check all forms have validation (client-side JS + server-side PHP)
+- [ ] Test responsive layout on mobile viewport
+
+---
+
+## File Delivery Checklist
+
+```text
+agrimarket/
+├── [ ] index.php
+├── [ ] assets/css/style.css
+├── [ ] assets/css/admin.css
+├── [ ] assets/css/vendor.css
+├── [ ] assets/js/main.js
+├── [ ] assets/js/cart.js
+├── [ ] assets/js/compare.js
+├── [ ] classes/User.php
+├── [ ] classes/Admin.php
+├── [ ] classes/Staff.php
+├── [ ] classes/Vendor.php
+├── [ ] classes/Customer.php
+├── [ ] classes/Product.php
+├── [ ] classes/Order.php
+├── [ ] classes/Cart.php
+├── [ ] classes/Payment.php
+├── [ ] classes/Review.php
+├── [ ] classes/Notification.php
+├── [ ] classes/Article.php
+├── [ ] config/database.php
+├── [ ] config/constants.php
+├── [ ] includes/header.php
+├── [ ] includes/footer.php
+├── [ ] includes/nav.php
+├── [ ] includes/auth_check.php
+├── [ ] includes/functions.php
+├── [ ] auth/login.php
+├── [ ] auth/register.php
+├── [ ] auth/logout.php
+├── [ ] pages/shop.php
+├── [ ] pages/product.php
+├── [ ] pages/cart.php
+├── [ ] pages/checkout.php
+├── [ ] pages/orders.php
+├── [ ] pages/profile.php
+├── [ ] pages/knowledge.php
+├── [ ] admin/dashboard.php
+├── [ ] vendor_panel/dashboard.php
+├── [ ] staff/dashboard.php
+├── [ ] api/cart.php
+├── [ ] api/search.php
+├── [ ] api/compare.php
+├── [ ] api/notifications.php
+├── [ ] database/schema.sql
+└── [ ] database/seed.sql
+```
+
+---
+
+*This is a fictitious business created for academic purposes.*
