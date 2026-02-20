@@ -15,12 +15,12 @@ INSERT INTO SUBSCRIPTION (tier, price_monthly, max_products, commission_rate, fe
 -- ── USERS ──────────────────────────────────────────────────
 -- password_hash for 'password' (PHP password_hash with PASSWORD_DEFAULT)
 INSERT INTO USER (user_id, username, email, password_hash, role, first_name, last_name, phone, address, is_active) VALUES
-(1, 'admin',        'admin@agrimarket.test',    '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'admin',    'Alice',  'Adeyemi',  '+254700000001', 'Nairobi, Kenya',   1),
-(2, 'staff_john',   'john@agrimarket.test',     '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'staff',    'John',   'Mwangi',   '+254700000002', 'Nairobi, Kenya',   1),
-(3, 'vendor_grace', 'grace@freshfarms.test',    '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'vendor',   'Grace',  'Okonkwo',  '+254700000003', 'Eldoret, Kenya',   1),
-(4, 'vendor_kwame', 'kwame@kwameagro.test',     '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'vendor',   'Kwame',  'Asante',   '+233200000004', 'Kumasi, Ghana',    1),
-(5, 'customer_ama', 'ama@example.test',         '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'customer', 'Ama',    'Boateng',  '+233200000005', 'Accra, Ghana',     1),
-(6, 'customer_dev', 'dev@example.test',         '$2y$12$eImiTXuWVxfM37uY4JANjOe5XPdXYB6zd3hvpjTHQG.e0wYxHgjum', 'customer', 'Dev',    'Demo',     '+254700000006', 'Lagos, Nigeria',   1);
+(1, 'admin',        'admin@agrimarket.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'admin',    'Alice',  'Adeyemi',  '+254700000001', 'Nairobi, Kenya',   1),
+(2, 'staff_john',   'john@agrimarket.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'staff',    'John',   'Mwangi',   '+254700000002', 'Nairobi, Kenya',   1),
+(3, 'vendor_grace', 'grace@freshfarms.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Grace',  'Okonkwo',  '+254700000003', 'Eldoret, Kenya',   1),
+(4, 'vendor_kwame', 'kwame@kwameagro.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Kwame',  'Asante',   '+233200000004', 'Kumasi, Ghana',    1),
+(5, 'customer_ama', 'ama@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Ama',    'Boateng',  '+233200000005', 'Accra, Ghana',     1),
+(6, 'customer_dev', 'dev@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Dev',    'Demo',     '+254700000006', 'Lagos, Nigeria',   1);
 
 -- ── VENDORS ────────────────────────────────────────────────
 INSERT INTO VENDOR (vendor_id, user_id, business_name, business_desc, subscription_tier, subscription_end, bank_account, rating_avg, is_approved) VALUES
