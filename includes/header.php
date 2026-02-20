@@ -25,7 +25,7 @@ $pageTitle = $pageTitle ?? SITE_NAME;
     <?php endforeach; endif; ?>
     <script>const BASE_URL = '<?= BASE_URL ?>';</script>
 </head>
-<body>
+<body<?= !empty($bodyClass) ? ' class="' . sanitize($bodyClass) . '"' : '' ?>>
 <?php require_once __DIR__ . '/nav.php'; ?>
 <main class="main-content">
 <?php renderFlash(); ?>
