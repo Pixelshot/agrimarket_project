@@ -103,7 +103,8 @@ require_once __DIR__ . '/../includes/header.php';
 
         <?php if (!empty($errors)): ?>
             <div class="alert alert-error">
-                <ul><?php foreach ($errors as $e): ?><li><?= sanitize($e) ?></li><?php endforeach; ?></ul>
+                <span class="banner-icon">✕</span>
+                <span class="banner-body"><ul><?php foreach ($errors as $e): ?><li><?= sanitize($e) ?></li><?php endforeach; ?></ul></span>
             </div>
         <?php endif; ?>
 
@@ -180,7 +181,8 @@ require_once __DIR__ . '/../includes/header.php';
                               placeholder="Describe your farm or business..."><?= sanitize($formData['business_desc'] ?? '') ?></textarea>
                 </div>
                 <div class="alert alert-info">
-                    ℹ️ Vendor accounts require admin approval before products become visible to buyers.
+                    <span class="banner-icon">ℹ</span>
+                    <span class="banner-body">Vendor accounts require admin approval before products become visible to buyers.</span>
                 </div>
             </div>
 

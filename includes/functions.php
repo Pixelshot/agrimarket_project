@@ -81,9 +81,14 @@ function getFlash(): ?array {
 function renderFlash(): void {
     $flash = getFlash();
     if ($flash) {
-        $type = sanitize($flash['type']);
-        $msg  = sanitize($flash['message']);
-        echo "<div class=\"alert alert-{$type}\" role=\"alert\">{$msg}</div>";
+        $type  = sanitize($flash['type']);
+        $msg   = sanitize($flash['message']);
+        $icons = ['success' => '✓', 'error' => '✕', 'warning' => '⚠', 'info' => 'ℹ'];
+        $icon  = $icons[$type] ?? '•';
+        echo "<div class=\"alert alert-{$type}\" role=\"alert\">"
+           . "<span class=\"banner-icon\">{$icon}</span>"
+           . "<span class=\"banner-body\">{$msg}</span>"
+           . "</div>";
     }
 }
 

@@ -139,8 +139,9 @@ require_once __DIR__ . '/../includes/header.php';
     <!-- Pending Vendors Banner -->
     <?php if ($pendingVendors): ?>
     <div class="alert alert-warning">
-        ⚠️ <?= count($pendingVendors) ?> vendor(s) pending approval.
-        <a href="?tab=vendors" class="btn btn-sm btn-primary">Review Now</a>
+        <span class="banner-icon">⚠</span>
+        <span class="banner-body"><?= count($pendingVendors) ?> vendor(s) pending approval.
+        <a href="?tab=vendors" class="btn btn-sm btn-primary">Review Now</a></span>
     </div>
     <?php endif; ?>
 

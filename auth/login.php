@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user    = $userObj->login($email, $password);
 
         if ($user) {
-            setFlash('success', 'Welcome back, ' . htmlspecialchars($user['username']) . '!');
+            setFlash('success', 'Hey, ' . htmlspecialchars($user['username']) . ' — good to see you.');
             redirect(role_dashboard_url());
         } else {
             $error = 'Invalid email or password. Please try again.';

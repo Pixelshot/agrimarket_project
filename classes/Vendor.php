@@ -213,6 +213,18 @@ class Vendor extends User {
         $stmt->execute([$vendorId]);
         $stats['total_revenue'] = (float)$stmt->fetchColumn();
 
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(DISTINCT o.order_id) FROM `ORDER` o
+             JOIN ORDER_ITEM oi ON o.order_id = oi.order_id
+             WHERE oi.vendor_id = ?"
+        );
+        $stmt->execute([$vendorId]);
+        $stats['total_orders'] = (int)$stmt->fetchColumn();
+
+        $stmt = $this->db->prepare('SELECT COALESCE(rating_avg, 0) FROM VENDOR WHERE vendor_id = ?');
+        $stmt->execute([$vendorId]);
+        $stats['avg_rating'] = (float)$stmt->fetchColumn();
+
         return $stats;
     }
 }

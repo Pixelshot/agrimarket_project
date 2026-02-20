@@ -97,9 +97,9 @@ require_once __DIR__ . '/../includes/header.php';
         <a href="?tab=security" class="tab-btn <?= $activeTab === 'security' ? 'active' : '' ?>">🔒 Security</a>
     </div>
 
-    <?php if ($success): ?><div class="alert alert-success"><?= sanitize($success) ?></div><?php endif; ?>
+    <?php if ($success): ?><div class="alert alert-success"><span class="banner-icon">✓</span><span class="banner-body"><?= sanitize($success) ?></span></div><?php endif; ?>
     <?php if (!empty($errors)): ?>
-        <div class="alert alert-error"><?php foreach ($errors as $e): ?><p><?= sanitize($e) ?></p><?php endforeach; ?></div>
+        <div class="alert alert-error"><span class="banner-icon">✕</span><span class="banner-body"><?php foreach ($errors as $e): ?><p><?= sanitize($e) ?></p><?php endforeach; ?></span></div>
     <?php endif; ?>
 
     <!-- Profile Tab -->

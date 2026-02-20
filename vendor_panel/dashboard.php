@@ -159,7 +159,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- Approval warning -->
 <?php if (!$vendor['is_approved']): ?>
-<div class="alert alert-warning">⏳ Your vendor account is pending admin approval. Products will be hidden until approved.</div>
+<div class="alert alert-warning"><span class="banner-icon">⚠</span><span class="banner-body">⏳ Your vendor account is pending admin approval. Products will be hidden until approved.</span></div>
 <?php endif; ?>
 
 <!-- Stats bar -->

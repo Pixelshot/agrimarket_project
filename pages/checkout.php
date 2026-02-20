@@ -130,7 +130,8 @@ $step = (int)($_SESSION['checkout_step'] ?? 1);
 
     <?php if (!empty($errors)): ?>
         <div class="alert alert-error">
-            <?php foreach ($errors as $e): ?><p><?= sanitize($e) ?></p><?php endforeach; ?>
+            <span class="banner-icon">✕</span>
+            <span class="banner-body"><?php foreach ($errors as $e): ?><p><?= sanitize($e) ?></p><?php endforeach; ?></span>
         </div>
     <?php endif; ?>
 

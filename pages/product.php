@@ -175,8 +175,8 @@ require_once __DIR__ . '/../includes/header.php';
             <?php if ($canReview): ?>
             <div class="write-review-section">
                 <h3>Write a Review</h3>
-                <?php if ($reviewError): ?><div class="alert alert-error"><?= sanitize($reviewError) ?></div><?php endif; ?>
-                <?php if ($reviewSuccess): ?><div class="alert alert-success"><?= sanitize($reviewSuccess) ?></div><?php endif; ?>
+                <?php if ($reviewError): ?><div class="alert alert-error"><span class="banner-icon">✕</span><span class="banner-body"><?= sanitize($reviewError) ?></span></div><?php endif; ?>
+                <?php if ($reviewSuccess): ?><div class="alert alert-success"><span class="banner-icon">✓</span><span class="banner-body"><?= sanitize($reviewSuccess) ?></span></div><?php endif; ?>
                 <form method="POST">
                     <div class="star-rating-input" id="starInput">
                         <?php for ($i = 5; $i >= 1; $i--): ?>
