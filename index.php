@@ -133,10 +133,10 @@ require_once __DIR__ . '/includes/header.php';
 <section class="section">
     <h2 class="text-center">Why AgriMarket Solutions?</h2>
     <div class="features-grid">
-        <div class="feature-card">🔒<h4>Verified Vendors</h4><p>Every farmer and vendor is reviewed before listing products.</p></div>
-        <div class="feature-card">🚚<h4>Real-Time Tracking</h4><p>Track your order from farm to your door, step by step.</p></div>
-        <div class="feature-card">💳<h4>Secure Payments</h4><p>Multiple payment options including mobile and bank transfer.</p></div>
-        <div class="feature-card">🌱<h4>Knowledge Hub</h4><p>Learn modern farming techniques and compare market pricing.</p></div>
+        <div class="feature-card"><div class="feature-icon">🔒</div><h4>Verified Vendors</h4><p>Every farmer and vendor is reviewed before listing products.</p></div>
+        <div class="feature-card"><div class="feature-icon">🚚</div><h4>Real-Time Tracking</h4><p>Track your order from farm to your door, step by step.</p></div>
+        <div class="feature-card"><div class="feature-icon">💳</div><h4>Secure Payments</h4><p>Multiple payment options including mobile and bank transfer.</p></div>
+        <div class="feature-card"><div class="feature-icon">🌱</div><h4>Knowledge Hub</h4><p>Learn modern farming techniques and compare market pricing.</p></div>
     </div>
 </section>
 
