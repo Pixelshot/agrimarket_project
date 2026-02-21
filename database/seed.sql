@@ -155,11 +155,11 @@ INSERT INTO ARTICLE (author_id, title, slug, content, category, status, views) V
 'market_pricing', 'published', 98),
 
 (1, 'Profitable Broiler Farming for Beginners', 'profitable-broiler-farming-beginners',
-'Broiler chickens reach market weight (2–2.5kg) in just 5–6 weeks, making them one of the fastest returns on investment in livestock farming...\n\nKey considerations:\n- Choose a reputable hatchery for day-old chicks\n- Maintain brooder temperature at 32°C for the first week, reducing by 2°C weekly\n- Use a balanced finisher feed from week 4\n- Biosecurity is critical: disinfect housing between batches\n\nA well-managed flock of 500 birds can yield a net profit of $400–$600 per cycle after all costs.',
+'Broiler chickens reach market weight (2–2.5kg) in just 5–6 weeks, making them one of the fastest returns on investment in livestock farming...\n\nKey considerations:\n- Choose a reputable hatchery for day-old chicks\n- Maintain brooder temperature at 32°C for the first week, reducing by 2°C weekly\n- Use a balanced finisher feed from week 4\n- Biosecurity is critical: disinfect housing between batches\n\nA well-managed flock of 500 birds can yield a net profit of RM400–RM600 per cycle after all costs.',
 'livestock', 'published', 205),
 
 (2, 'Soil Testing: Why Every Farmer Should Do It', 'soil-testing-why-every-farmer-should',
-'Soil testing takes the guesswork out of fertiliser application and can save you significant money each season...\n\nA basic soil test measures pH, nitrogen (N), phosphorus (P), and potassium (K).\n\nMost East African soils are acidic (pH 4.5–5.5). Liming to raise pH to 6.0–6.5 dramatically improves nutrient uptake.\n\nHow to take a soil sample:\n1. Collect 15–20 sub-samples from across your field at 20cm depth\n2. Mix thoroughly\n3. Submit a 500g sample to your nearest agricultural lab\n\nCost: typically $3–$8 per sample. Results available in 5–7 days.',
+'Soil testing takes the guesswork out of fertiliser application and can save you significant money each season...\n\nA basic soil test measures pH, nitrogen (N), phosphorus (P), and potassium (K).\n\nMost East African soils are acidic (pH 4.5–5.5). Liming to raise pH to 6.0–6.5 dramatically improves nutrient uptake.\n\nHow to take a soil sample:\n1. Collect 15–20 sub-samples from across your field at 20cm depth\n2. Mix thoroughly\n3. Submit a 500g sample to your nearest agricultural lab\n\nCost: typically RM3–RM8 per sample. Results available in 5–7 days.',
 'farming_technique', 'draft', 12);
 
 SET FOREIGN_KEY_CHECKS = 1;

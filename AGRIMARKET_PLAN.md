@@ -34,15 +34,16 @@ The marketplace specialises in agricultural products:
 
 - Single `USER` table with `role` ENUM — no separate role tables
 - Vendors self-register; admin must approve before their products are visible
+- All prices displayed in **RM** (Malaysian Ringgit) — defined by `CURRENCY_SYMBOL` constant
 - Payments are mock-simulated (no real gateway) — credit/debit card, mobile payment, bank transfer, cash on delivery forms
-- Notifications are in-app only (stored in DB, shown in notification inbox)
+- Notifications are in-app (stored in DB) plus mock email/SMS/push (logged to files in `uploads/logs/`)
 - Product comparison is session-based (no extra DB table)
 - Bulk product upload uses CSV file parsing (demonstrates file/directory operations)
 - 13 web pages total — modals and tabs used to consolidate features within the 10–15 page limit
 
 ---
 
-## Database Schema (14 Tables)
+## Database Schema (17 Tables)
 
 | Table | Purpose |
 | --- | --- |
@@ -60,6 +61,9 @@ The marketplace specialises in agricultural products:
 | `STAFF_TASK` | Tasks assigned by admin to staff with priority & status |
 | `SUBSCRIPTION` | Tier lookup table (basic / standard / premium) |
 | `ARTICLE` | Knowledge hub articles (farming techniques, market pricing) |
+| `USER_PREFERENCES` | Per-user settings (notification channels, theme) as key-value pairs |
+| `SEARCH_LOG` | Logs every search query for analytics (term, user, timestamp) |
+| `PAGE_VIEW` | Logs product page views for analytics (product, user, timestamp) |
 
 ---
 
@@ -87,7 +91,8 @@ Order         — create(), updateStatus(), getByCustomer(), getByVendor(), getT
 Cart          — add(), update(), remove(), getItems(), clear(), getTotal()
 Review        — create(), moderate(), getByProduct(), getByVendor(), getAverageRating()
 Payment       — create(), updateStatus(), mockProcess($method)
-Notification  — create(), markRead(), getUnread(), getAll()
+Notification  — create(), markRead(), getUnread(), getAll(), sendLowStockAlerts(), sendPromotional()
+NotificationService — sendEmail(), sendSMS(), sendPush() (mock — logs to files)
 Article       — getAll(), getById(), create(), update(), delete(), incrementViews()
 ```
 
@@ -105,7 +110,7 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 | 6 | `pages/cart.php` | Customer | Cart, comparison table modal |
 | 7 | `pages/checkout.php` | Customer | Checkout, payment form, order confirmation |
 | 8 | `pages/orders.php` | Customer | Order history, reorder, tracking timeline modal |
-| 9 | `pages/profile.php` | All auth | Profile settings, notifications, preferences (tabs) |
+| 9 | `pages/profile.php` | All auth | Profile edit, notifications, security, account settings (tabs) |
 | 10 | `pages/knowledge.php` | All | Article listing + inline/modal article reader |
 | 11 | `admin/dashboard.php` | Admin | Stats, users, vendor approval, reports, articles (tabs) |
 | 12 | `vendor_panel/dashboard.php` | Vendor | Products, bulk upload, orders, subscription (tabs) |
@@ -121,11 +126,11 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 | --- | --- |
 | Variables | Used throughout all pages and class methods |
 | Constants | `config/constants.php` — SITE_NAME, TAX_RATE, UPLOAD_DIR, LOW_STOCK_THRESHOLD, ROLES[], AGRI_CATEGORIES[] |
-| 1D Arrays | Role list, category list, payment methods, status options arrays |
-| Multidimensional arrays | Report data, parsed CSV rows, order items, product comparison list |
+| 1D Arrays | Role list, category list, payment methods, status options, preference keys |
+| Multidimensional arrays | Report data, parsed CSV rows, order items, product comparison list, search analytics |
 | Strings | `slugify()`, `sanitize()`, `formatCurrency()`, `truncateText()` in `functions.php` |
-| Files & Directories | CSV bulk upload (fopen/fgetcsv), image file upload (move_uploaded_file), directory existence check (is_dir/mkdir) |
-| OOP classes | 12 class files in `classes/` |
+| Files & Directories | CSV bulk upload (fopen/fgetcsv), image file upload (move_uploaded_file), directory existence check (is_dir/mkdir), mock notification log files (fopen/fwrite/fclose) |
+| OOP classes | 13 class files in `classes/` |
 | Inheritance | Admin/Staff/Vendor/Customer all extend User |
 | Conditionals | Role guards, stock checks, payment routing, status validation |
 | Loops | Product listings, cart iteration, CSV row processing, report generation |
@@ -133,7 +138,7 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 | Role-based access | `auth_check.php` required on every protected page |
 | Footer on every page | `includes/footer.php` — "This is a fictitious business created for [Course Name], [University]" |
 | All pages linked | Navigation + role-specific dashboards + breadcrumbs |
-| MySQL storage | All data persisted across 14 tables |
+| MySQL storage | All data persisted across 17 tables |
 | No external libraries | Pure PHP/HTML/CSS/JS only |
 
 ---
@@ -142,8 +147,8 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 
 ### Stage 1 — Database
 
-- [x] Write `database/schema.sql` (all 14 tables, InnoDB, utf8mb4, FK constraints)
-- [x] Write `database/seed.sql` (sample data: 6 users, 2 vendors, 12 categories, 15 products, orders, reviews, articles)
+- [x] Write `database/schema.sql` (all 17 tables, InnoDB, utf8mb4, FK constraints)
+- [x] Write `database/seed.sql` (sample data: 6 users, 2 vendors, 12 categories, 15 products, orders, reviews, articles, preferences, search logs, page views)
 - [x] Test schema imports cleanly with no errors
 
 ### Stage 2 — Configuration & Infrastructure
@@ -171,6 +176,7 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 - [x] `classes/Review.php`
 - [x] `classes/Notification.php`
 - [x] `classes/Article.php`
+- [x] `classes/NotificationService.php` — mock email/SMS/push (logs to files)
 
 ### Stage 4 — Authentication Pages
 
@@ -190,7 +196,7 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 - [x] `pages/cart.php` — cart items, quantities, remove, totals, comparison modal
 - [x] `pages/checkout.php` — address form, payment method selection (mock), order summary, confirmation
 - [x] `pages/orders.php` — order history table, reorder button, tracking timeline modal
-- [x] `pages/profile.php` — profile edit form, notification inbox, saved preferences (tabs)
+- [x] `pages/profile.php` — profile edit, notification inbox, security, account settings (tabs)
 
 ### Stage 7 — Admin Panel
 
@@ -198,7 +204,7 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
   - [x] Tab: Dashboard stats (total users, orders, revenue, top products)
   - [x] Tab: User management (list, activate/deactivate, change role)
   - [x] Tab: Vendor approval (pending vendors list, approve/reject)
-  - [x] Tab: Sales reports (date range filter, revenue by category, popular products)
+  - [x] Tab: Sales reports (date range filter, revenue by category, popular products, most searched, most viewed)
   - [x] Tab: Articles management (list, publish/draft, delete)
 
 ### Stage 8 — Vendor Panel
@@ -233,7 +239,32 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 - [x] `assets/js/cart.js` — AJAX cart operations, cart count badge update
 - [x] `assets/js/compare.js` — add to compare, comparison table render, session management
 
-### Stage 12 — Final Review
+### Stage 12 — Enhancement Features
+
+- [ ] **Mock Email/SMS/Push Notifications**
+  - [ ] Create `classes/NotificationService.php` (mock email, SMS, push — logs to files)
+  - [ ] Update `classes/Notification.php` to dispatch via NotificationService
+  - [ ] Create `uploads/logs/` directory for notification log files
+  - [ ] Add `USER_PREFERENCES` table to schema
+  - [ ] Add preference methods to `User.php` (`getPreferences`, `savePreferences`)
+
+- [ ] **Search Analytics & Reports**
+  - [ ] Create `SEARCH_LOG` table in schema
+  - [ ] Create `PAGE_VIEW` table in schema
+  - [ ] Log searches in `api/search.php` and `pages/shop.php`
+  - [ ] Log product page views in `pages/product.php`
+  - [ ] Add `getMostSearched()` and `getMostViewedProducts()` to `Admin.php`
+  - [ ] Add Most Searched and Most Viewed cards to admin Reports tab
+
+- [ ] **Account Settings Page**
+  - [ ] Add "Settings" tab to `pages/profile.php`
+  - [ ] Notification channel toggles (email, SMS, push on/off)
+  - [ ] Display preferences (theme selector)
+  - [ ] Wire settings to `USER_PREFERENCES` table
+
+- [ ] Seed data for preferences, search logs, and page views
+
+### Stage 13 — Final Review
 
 - [ ] Verify all 13 pages are linked to each other via navigation
 - [ ] Confirm footer appears on all 13 pages with university disclaimer
@@ -243,6 +274,9 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 - [ ] Test CSV bulk upload with sample file
 - [ ] Test product comparison (add 2+ products, view comparison table)
 - [ ] Verify low-stock notification triggers when stock drops below threshold
+- [ ] Check mock email/SMS/push logs are created in `uploads/logs/`
+- [ ] Verify search analytics appear in admin reports
+- [ ] Verify settings tab saves and loads preferences
 - [ ] Check all forms have validation (client-side JS + server-side PHP)
 - [ ] Test responsive layout on mobile viewport
 
@@ -271,6 +305,7 @@ agrimarket/
 ├── [ ] classes/Review.php
 ├── [ ] classes/Notification.php
 ├── [ ] classes/Article.php
+├── [ ] classes/NotificationService.php
 ├── [ ] config/database.php
 ├── [ ] config/constants.php
 ├── [ ] includes/header.php
@@ -296,7 +331,8 @@ agrimarket/
 ├── [ ] api/compare.php
 ├── [ ] api/notifications.php
 ├── [ ] database/schema.sql
-└── [ ] database/seed.sql
+├── [ ] database/seed.sql
+└── [ ] uploads/logs/   (mock email/SMS/push log files)
 ```
 
 ---

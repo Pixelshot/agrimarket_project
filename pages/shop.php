@@ -71,10 +71,10 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="filter-group">
                     <label>Price Range</label>
                     <div class="price-range">
-                        <input type="number" name="min_price" placeholder="Min $"
+                        <input type="number" name="min_price" placeholder="Min RM"
                                value="<?= $filters['min_price'] ?: '' ?>" min="0" step="0.01">
                         <span>–</span>
-                        <input type="number" name="max_price" placeholder="Max $"
+                        <input type="number" name="max_price" placeholder="Max RM"
                                value="<?= $filters['max_price'] ?: '' ?>" min="0" step="0.01">
                     </div>
                 </div>
