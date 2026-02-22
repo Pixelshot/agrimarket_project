@@ -18,21 +18,33 @@ if (strlen($q) < 2) {
 }
 
 try {
-    $db         = Database::getInstance();
+    $db = Database::getInstance();
     $productObj = new Product($db);
-    $results    = $productObj->search($q, 8);
+    $results = $productObj->search($q, 8);
 
     $output = [];
     foreach ($results as $p) {
         $output[] = [
-            'product_id' => (int)$p['product_id'],
-            'name'       => $p['name'],
-            'price'      => formatCurrency($p['price']),
-            'slug'       => $p['slug'],
-            'category'   => $p['category_name'] ?? '',
-            'image'      => $p['image'] ?? '',
+            'product_id' => (int) $p['product_id'],
+            'name' => $p['name'],
+            'price' => formatCurrency($p['price']),
+            'slug' => $p['slug'],
+            'category' => $p['category_name'] ?? '',
+            'image' => $p['image'] ?? '',
         ];
     }
+
+    // Log search for analytics
+    try {
+        require_once __DIR__ . '/../includes/auth_check.php';
+        $logStmt = $db->prepare(
+            'INSERT INTO SEARCH_LOG (query_term, user_id, result_count, source) VALUES (?, ?, ?, ?)'
+        );
+        $logStmt->execute([$q, is_logged_in() ? current_user_id() : null, count($output), 'api']);
+    } catch (PDOException $e) {
+        // Silently ignore
+    }
+
     echo json_encode($output);
 } catch (Exception $e) {
     echo json_encode([]);

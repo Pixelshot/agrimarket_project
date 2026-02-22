@@ -8,61 +8,62 @@
 /* ── Add to Compare ───────────────────────────────────────── */
 function addToCompare(productId) {
     fetch(BASE_URL + '/api/compare.php', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body:    'action=add&product_id=' + productId
+        body: 'action=add&product_id=' + productId
     })
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-        if (data.success) {
-            updateCompareBar(data.count, data.ids);
-        } else {
-            alert(data.message || 'Cannot add to compare.');
-        }
-    });
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            if (data.success) {
+                updateCompareBar(data.count, data.ids);
+            } else {
+                alert(data.message || 'Cannot add to compare.');
+            }
+        });
 }
 
 /* ── Remove from Compare ──────────────────────────────────── */
 function removeFromCompare(productId) {
     fetch(BASE_URL + '/api/compare.php', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body:    'action=remove&product_id=' + productId
+        body: 'action=remove&product_id=' + productId
     })
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-        updateCompareBar(data.count, data.ids);
-        if (data.count === 0) closeModal('compare-modal');
-    });
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+            updateCompareBar(data.count, data.ids);
+            if (data.count === 0) closeModal('compare-modal');
+        });
 }
 
 /* ── Clear All ────────────────────────────────────────────── */
 function clearCompareList() {
     fetch(BASE_URL + '/api/compare.php', {
-        method:  'POST',
+        method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body:    'action=clear'
+        body: 'action=clear'
     })
-    .then(function (r) { return r.json(); })
-    .then(function () {
-        updateCompareBar(0, []);
-        closeModal('compare-modal');
-    });
+        .then(function (r) { return r.json(); })
+        .then(function () {
+            updateCompareBar(0, []);
+            closeModal('compare-modal');
+        });
 }
 
 /* ── Update Compare Side Panel UI ─────────────────────────── */
 function updateCompareBar(count, ids) {
-    const panel     = document.getElementById('compare-bar');
+    const panel = document.getElementById('compare-bar');
     const countSpan = document.getElementById('compare-count');
     if (!panel) return;
 
     if (countSpan) countSpan.textContent = count;
 
     if (count > 0) {
-        panel.classList.add('visible');
+        panel.classList.add('open');
+        const tabIcon = document.getElementById('compare-tab-icon');
+        if (tabIcon) tabIcon.textContent = '▶';
         refreshPanelItems(ids);
     } else {
-        panel.classList.remove('visible');
         const body = document.getElementById('compare-panel-body');
         if (body) body.innerHTML = '<p class="compare-empty-msg">Add products to compare.</p>';
     }
@@ -100,19 +101,20 @@ function refreshPanelItems(ids) {
 
 /* ── Toggle panel minimise ────────────────────────────────── */
 function toggleComparePanel() {
-    const body   = document.getElementById('compare-panel-body');
-    const footer = document.querySelector('.compare-panel-footer');
-    const btn    = document.querySelector('.compare-panel-toggle');
-    if (!body) return;
-    const hidden = body.style.display === 'none';
-    body.style.display   = hidden ? '' : 'none';
-    footer.style.display = hidden ? '' : 'none';
-    btn.textContent      = hidden ? '−' : '+';
+    const panel = document.getElementById('compare-bar');
+    const tabIcon = document.getElementById('compare-tab-icon');
+    if (!panel) return;
+
+    panel.classList.toggle('open');
+    const isOpen = panel.classList.contains('open');
+    if (tabIcon) {
+        tabIcon.textContent = isOpen ? '▶' : '◀';
+    }
 }
 
 /* ── Open Compare Modal (fetch product data & render table) ── */
 function openCompareModal() {
-    const modal   = document.getElementById('compare-modal');
+    const modal = document.getElementById('compare-modal');
     const content = document.getElementById('compare-modal-body');
     if (!modal || !content) return;
 
@@ -128,24 +130,24 @@ function openCompareModal() {
             }
             const ps = data.products;
             const fields = [
-                ['Category',  function(p){ return p.category_name; }],
-                ['Vendor',    function(p){ return p.vendor_name; }],
-                ['Price',     function(p){ return 'RM' + parseFloat(p.price).toFixed(2) + ' / ' + p.unit; }],
-                ['Stock',     function(p){ return p.stock_qty + ' ' + p.unit; }],
-                ['Rating',    function(p){ return p.review_count > 0 ? parseFloat(p.avg_rating).toFixed(1) + '★ (' + p.review_count + ')' : 'No reviews'; }],
+                ['Category', function (p) { return p.category_name; }],
+                ['Vendor', function (p) { return p.vendor_name; }],
+                ['Price', function (p) { return 'RM' + parseFloat(p.price).toFixed(2) + ' / ' + p.unit; }],
+                ['Stock', function (p) { return p.stock_qty + ' ' + p.unit; }],
+                ['Rating', function (p) { return p.review_count > 0 ? parseFloat(p.avg_rating).toFixed(1) + '★ (' + p.review_count + ')' : 'No reviews'; }],
             ];
             let html = '<table style="width:100%;border-collapse:collapse;font-size:.9rem">';
             // Header row
             html += '<thead><tr><th style="text-align:left;padding:.6rem .75rem;background:#f5f5f5;width:110px">Field</th>';
-            ps.forEach(function(p) {
+            ps.forEach(function (p) {
                 html += '<th style="padding:.6rem .75rem;background:#f5f5f5;text-align:left">' + p.name + '</th>';
             });
             html += '</tr></thead><tbody>';
-            fields.forEach(function(f, i) {
+            fields.forEach(function (f, i) {
                 const bg = i % 2 === 0 ? '#fff' : '#fafafa';
                 html += '<tr style="background:' + bg + '">';
                 html += '<td style="padding:.55rem .75rem;font-weight:600;color:#555">' + f[0] + '</td>';
-                ps.forEach(function(p) {
+                ps.forEach(function (p) {
                     html += '<td style="padding:.55rem .75rem">' + f[1](p) + '</td>';
                 });
                 html += '</tr>';
@@ -169,5 +171,5 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (data) {
             if (data.count > 0) updateCompareBar(data.count, data.ids);
         })
-        .catch(function () {});
+        .catch(function () { });
 });

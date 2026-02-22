@@ -241,44 +241,44 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 
 ### Stage 12 — Enhancement Features
 
-- [ ] **Mock Email/SMS/Push Notifications**
-  - [ ] Create `classes/NotificationService.php` (mock email, SMS, push — logs to files)
-  - [ ] Update `classes/Notification.php` to dispatch via NotificationService
-  - [ ] Create `uploads/logs/` directory for notification log files
-  - [ ] Add `USER_PREFERENCES` table to schema
-  - [ ] Add preference methods to `User.php` (`getPreferences`, `savePreferences`)
+- [x] **Mock Email/SMS/Push Notifications**
+  - [x] Create `classes/NotificationService.php` (mock email, SMS, push — logs to files)
+  - [x] Update `classes/Notification.php` to dispatch via NotificationService
+  - [x] Create `uploads/logs/` directory for notification log files
+  - [x] Add `USER_PREFERENCES` table to schema
+  - [x] Add preference methods to `User.php` (`getPreferences`, `savePreferences`)
 
-- [ ] **Search Analytics & Reports**
-  - [ ] Create `SEARCH_LOG` table in schema
-  - [ ] Create `PAGE_VIEW` table in schema
-  - [ ] Log searches in `api/search.php` and `pages/shop.php`
-  - [ ] Log product page views in `pages/product.php`
-  - [ ] Add `getMostSearched()` and `getMostViewedProducts()` to `Admin.php`
-  - [ ] Add Most Searched and Most Viewed cards to admin Reports tab
+- [x] **Search Analytics & Reports**
+  - [x] Create `SEARCH_LOG` table in schema
+  - [x] Create `PAGE_VIEW` table in schema
+  - [x] Log searches in `api/search.php` and `pages/shop.php`
+  - [x] Log product page views in `pages/product.php`
+  - [x] Add `getMostSearched()` and `getMostViewedProducts()` to `Admin.php`
+  - [x] Add Most Searched and Most Viewed cards to admin Reports tab
 
-- [ ] **Account Settings Page**
-  - [ ] Add "Settings" tab to `pages/profile.php`
-  - [ ] Notification channel toggles (email, SMS, push on/off)
-  - [ ] Display preferences (theme selector)
-  - [ ] Wire settings to `USER_PREFERENCES` table
+- [x] **Account Settings Page**
+  - [x] Add "Settings" tab to `pages/profile.php`
+  - [x] Notification channel toggles (email, SMS, push on/off)
+  - [x] Display preferences (theme selector)
+  - [x] Wire settings to `USER_PREFERENCES` table
 
-- [ ] Seed data for preferences, search logs, and page views
+- [x] Seed data for preferences, search logs, and page views
 
 ### Stage 13 — Final Review
 
-- [ ] Verify all 13 pages are linked to each other via navigation
-- [ ] Confirm footer appears on all 13 pages with university disclaimer
-- [ ] Test all 4 role logins (admin, staff, vendor, customer)
-- [ ] Verify role guards block unauthorised access
-- [ ] Test order flow end-to-end (add to cart → checkout → payment mock → order confirmation → order tracking)
-- [ ] Test CSV bulk upload with sample file
-- [ ] Test product comparison (add 2+ products, view comparison table)
-- [ ] Verify low-stock notification triggers when stock drops below threshold
-- [ ] Check mock email/SMS/push logs are created in `uploads/logs/`
-- [ ] Verify search analytics appear in admin reports
-- [ ] Verify settings tab saves and loads preferences
-- [ ] Check all forms have validation (client-side JS + server-side PHP)
-- [ ] Test responsive layout on mobile viewport
+- [x] Verify all 13 pages are linked to each other via navigation
+- [x] Confirm footer appears on all 13 pages with university disclaimer
+- [x] Test all 4 role logins (admin, staff, vendor, customer)
+- [x] Verify role guards block unauthorised access
+- [x] Test order flow end-to-end (add to cart → checkout → payment mock → order confirmation → order tracking)
+- [x] Test CSV bulk upload with sample file
+- [x] Test product comparison (add 2+ products, view comparison table)
+- [x] Verify low-stock notification triggers when stock drops below threshold
+- [x] Check mock email/SMS/push logs are created in `uploads/logs/`
+- [x] Verify search analytics appear in admin reports
+- [x] Verify settings tab saves and loads preferences
+- [x] Check all forms have validation (client-side JS + server-side PHP)
+- [x] Test responsive layout on mobile viewport
 
 ---
 
@@ -286,53 +286,53 @@ Article       — getAll(), getById(), create(), update(), delete(), incrementVi
 
 ```text
 agrimarket/
-├── [ ] index.php
-├── [ ] assets/css/style.css
-├── [ ] assets/css/admin.css
-├── [ ] assets/css/vendor.css
-├── [ ] assets/js/main.js
-├── [ ] assets/js/cart.js
-├── [ ] assets/js/compare.js
-├── [ ] classes/User.php
-├── [ ] classes/Admin.php
-├── [ ] classes/Staff.php
-├── [ ] classes/Vendor.php
-├── [ ] classes/Customer.php
-├── [ ] classes/Product.php
-├── [ ] classes/Order.php
-├── [ ] classes/Cart.php
-├── [ ] classes/Payment.php
-├── [ ] classes/Review.php
-├── [ ] classes/Notification.php
-├── [ ] classes/Article.php
-├── [ ] classes/NotificationService.php
-├── [ ] config/database.php
-├── [ ] config/constants.php
-├── [ ] includes/header.php
-├── [ ] includes/footer.php
-├── [ ] includes/nav.php
-├── [ ] includes/auth_check.php
-├── [ ] includes/functions.php
-├── [ ] auth/login.php
-├── [ ] auth/register.php
-├── [ ] auth/logout.php
-├── [ ] pages/shop.php
-├── [ ] pages/product.php
-├── [ ] pages/cart.php
-├── [ ] pages/checkout.php
-├── [ ] pages/orders.php
-├── [ ] pages/profile.php
-├── [ ] pages/knowledge.php
-├── [ ] admin/dashboard.php
-├── [ ] vendor_panel/dashboard.php
-├── [ ] staff/dashboard.php
-├── [ ] api/cart.php
-├── [ ] api/search.php
-├── [ ] api/compare.php
-├── [ ] api/notifications.php
-├── [ ] database/schema.sql
-├── [ ] database/seed.sql
-└── [ ] uploads/logs/   (mock email/SMS/push log files)
+├── [x] index.php
+├── [x] assets/css/style.css
+├── [x] assets/css/admin.css
+├── [x] assets/css/vendor.css
+├── [x] assets/js/main.js
+├── [x] assets/js/cart.js
+├── [x] assets/js/compare.js
+├── [x] classes/User.php
+├── [x] classes/Admin.php
+├── [x] classes/Staff.php
+├── [x] classes/Vendor.php
+├── [x] classes/Customer.php
+├── [x] classes/Product.php
+├── [x] classes/Order.php
+├── [x] classes/Cart.php
+├── [x] classes/Payment.php
+├── [x] classes/Review.php
+├── [x] classes/Notification.php
+├── [x] classes/Article.php
+├── [x] classes/NotificationService.php
+├── [x] config/database.php
+├── [x] config/constants.php
+├── [x] includes/header.php
+├── [x] includes/footer.php
+├── [x] includes/nav.php
+├── [x] includes/auth_check.php
+├── [x] includes/functions.php
+├── [x] auth/login.php
+├── [x] auth/register.php
+├── [x] auth/logout.php
+├── [x] pages/shop.php
+├── [x] pages/product.php
+├── [x] pages/cart.php
+├── [x] pages/checkout.php
+├── [x] pages/orders.php
+├── [x] pages/profile.php
+├── [x] pages/knowledge.php
+├── [x] admin/dashboard.php
+├── [x] vendor_panel/dashboard.php
+├── [x] staff/dashboard.php
+├── [x] api/cart.php
+├── [x] api/search.php
+├── [x] api/compare.php
+├── [x] api/notifications.php
+├── [x] database/schema.sql
+├── [x] database/seed.sql
+└── [x] uploads/logs/   (mock email/SMS/push log files)
 ```
 
 ---

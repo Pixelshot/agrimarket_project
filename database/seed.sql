@@ -15,17 +15,22 @@ INSERT INTO SUBSCRIPTION (tier, price_monthly, max_products, commission_rate, fe
 -- ── USERS ──────────────────────────────────────────────────
 -- password_hash for 'password' (PHP password_hash with PASSWORD_DEFAULT)
 INSERT INTO USER (user_id, username, email, password_hash, role, first_name, last_name, phone, address, is_active) VALUES
-(1, 'admin',        'admin@agrimarket.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'admin',    'Alice',  'Adeyemi',  '+254700000001', 'Nairobi, Kenya',   1),
-(2, 'staff_john',   'john@agrimarket.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'staff',    'John',   'Mwangi',   '+254700000002', 'Nairobi, Kenya',   1),
-(3, 'vendor_grace', 'grace@freshfarms.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Grace',  'Okonkwo',  '+254700000003', 'Eldoret, Kenya',   1),
-(4, 'vendor_kwame', 'kwame@kwameagro.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Kwame',  'Asante',   '+233200000004', 'Kumasi, Ghana',    1),
-(5, 'customer_ama', 'ama@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Ama',    'Boateng',  '+233200000005', 'Accra, Ghana',     1),
-(6, 'customer_dev', 'dev@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Dev',    'Demo',     '+254700000006', 'Lagos, Nigeria',   1);
+(1, 'admin',        'admin@agrimarket.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'admin',    'Aishah',  'Ibrahim',   '+60121234567', 'Putrajaya, Malaysia',          1),
+(2, 'staff_john',   'john@agrimarket.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'staff',    'Johan',   'Rizal',     '+60131234568', 'Shah Alam, Selangor',          1),
+(3, 'vendor_grace', 'grace@freshfarms.test',    '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Farah',   'Abdullah',  '+60141234569', 'Cameron Highlands, Pahang',    1),
+(4, 'vendor_kwame', 'kwame@kwameagro.test',     '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'vendor',   'Hafiz',   'Yusof',     '+60151234570', 'Alor Setar, Kedah',            1),
+(5, 'customer_ama', 'ama@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Nurul',   'Hassan',    '+60161234571', 'Petaling Jaya, Selangor',      1),
+(6, 'customer_dev', 'dev@example.test',         '$2y$12$8vQpl3gxJllmn3Zlpo4fL.psfIzsuSpk0LAw0vM7AnnWrr9/.C8fO', 'customer', 'Danial',  'Ahmad',     '+60171234572', 'Johor Bahru, Johor',           1),
+-- Demo shortcut accounts (used on the login page)
+(7, 'demo_vendor',   'vendor@agrimarket.test',   '$2y$12$dCA7quBn47A53buycZS4kegvq/D3dzft4BdzBSMEo7RHnTbsg/.Iu', 'vendor',   'Demo',  'Vendor',   NULL, NULL, 1),
+(8, 'demo_customer', 'customer@agrimarket.test', '$2y$12$dCA7quBn47A53buycZS4kegvq/D3dzft4BdzBSMEo7RHnTbsg/.Iu', 'customer', 'Demo',  'Customer', NULL, NULL, 1),
+(9, 'demo_staff',    'staff@agrimarket.test',    '$2y$12$dCA7quBn47A53buycZS4kegvq/D3dzft4BdzBSMEo7RHnTbsg/.Iu', 'staff',    'Demo',  'Staff',    NULL, NULL, 1);
 
 -- ── VENDORS ────────────────────────────────────────────────
 INSERT INTO VENDOR (vendor_id, user_id, business_name, business_desc, subscription_tier, subscription_end, bank_account, rating_avg, is_approved) VALUES
-(1, 3, 'Fresh Farms Kenya',    'We grow and sell premium organic produce from the highlands of Kenya. Specialising in maize, beans, and dairy.', 'standard', DATE_ADD(NOW(), INTERVAL 90 DAY), 'KCB 123456789', 4.60, 1),
-(2, 4, 'Kwame Agro Supplies',  'Quality livestock and poultry supplies direct from Kumasi. Serving farmers across West Africa since 2010.',       'premium',  DATE_ADD(NOW(), INTERVAL 60 DAY), 'GCB 987654321', 4.30, 1);
+(1, 3, 'Fresh Farms Malaysia',   'We grow and sell premium organic produce from the Cameron Highlands. Specialising in maize, vegetables, and dairy.', 'standard', DATE_ADD(NOW(), INTERVAL 90 DAY), 'Maybank 512345678901', 4.60, 1),
+(2, 4, 'Hafiz Agro Supplies',    'Quality livestock and poultry supplies direct from Kedah. Serving farmers across Malaysia since 2010.',                'premium',  DATE_ADD(NOW(), INTERVAL 60 DAY), 'CIMB 7601234567',     4.30, 1),
+(3, 7, 'Demo Vendor Store',      'A demo vendor account for testing purposes.',                                                                          'basic',    DATE_ADD(NOW(), INTERVAL 90 DAY), NULL,                  0.00, 1);
 
 -- ── CATEGORIES ────────────────────────────────────────────
 INSERT INTO CATEGORY (category_id, name, slug, description, parent_id) VALUES
@@ -86,16 +91,16 @@ INSERT INTO PRODUCT (product_id, vendor_id, category_id, name, slug, description
  'Size: Grade A (>350g) | Brix: ≥14% | Shelf life: 7 days', '10kg box', 14.00, 180, 25, 'box',  1),
 (14, 1, 2,  'Dry French Beans',            'dry-french-beans',
  'Export-quality French beans, sun-dried and sorted.',
- 'Moisture: ≤12% | No weevils | Variety: Kenya Improved', '25kg bag', 18.00, 400, 50, 'bag',  1),
+ 'Moisture: ≤12% | No weevils | Variety: Malaysia Improved', '25kg bag', 18.00, 400, 50, 'bag',  1),
 (15, 2, 8,  'Dairy Heifer (Holstein)',     'dairy-heifer-holstein',
  'Holstein Friesian dairy heifer, 12 months old, from high-production lineage.',
  'Age: 12 months | Vaccinated | Expected yield: 15–20L/day at peak', 'Per animal', 850.00, 5,  2,  'animal',1);
 
 -- ── ORDERS ─────────────────────────────────────────────────
 INSERT INTO `ORDER` (order_id, customer_id, total_amount, status, shipping_addr, notes) VALUES
-(1, 5, 154.00, 'delivered',   'Ama Boateng, 12 Ring Road, Accra, Ghana',   'Leave at gate'),
-(2, 6, 58.00,  'processing',  'Dev Demo, 45 Victoria Island, Lagos, Nigeria', NULL),
-(3, 5,  28.50, 'pending',     'Ama Boateng, 12 Ring Road, Accra, Ghana',   NULL);
+(1, 5, 154.00, 'delivered',   'Nurul Hassan, 12 Jalan Merdeka, Petaling Jaya, Selangor',   'Leave at gate'),
+(2, 6, 58.00,  'processing',  'Danial Ahmad, 45 Jalan Tun Razak, Johor Bahru, Johor', NULL),
+(3, 5,  28.50, 'pending',     'Nurul Hassan, 12 Jalan Merdeka, Petaling Jaya, Selangor',   NULL);
 
 -- ── ORDER ITEMS ────────────────────────────────────────────
 INSERT INTO ORDER_ITEM (order_id, product_id, vendor_id, quantity, unit_price, subtotal) VALUES
@@ -127,7 +132,7 @@ INSERT INTO REVIEW (review_type, product_id, vendor_id, customer_id, order_id, r
 ('product', 1,  NULL, 5, 1, 5, 'Excellent maize! Well sorted and packed, arrived on time.', 'approved'),
 ('product', 5,  NULL, 5, 1, 4, 'Fresh and tasty. Would prefer slightly longer shelf life.', 'approved'),
 ('product', 11, NULL, 5, 1, 5, 'Great fertiliser, good price. Already seeing results.', 'approved'),
-('vendor',  NULL, 1,  5, 1, 5, 'Fresh Farms Kenya is superb! Will definitely order again.', 'approved'),
+('vendor',  NULL, 1,  5, 1, 5, 'Fresh Farms Malaysia is superb! Will definitely order again.', 'approved'),
 ('product', 7,  NULL, 6, 2, 5, 'All 100 chicks arrived healthy. Very happy.', 'pending');
 
 -- ── NOTIFICATIONS ──────────────────────────────────────────
@@ -147,11 +152,11 @@ INSERT INTO STAFF_TASK (task_id, assigned_to, assigned_by, title, description, p
 -- ── ARTICLES (Knowledge Hub) ───────────────────────────────
 INSERT INTO ARTICLE (author_id, title, slug, content, category, status, views) VALUES
 (1, 'Getting Started with Drip Irrigation', 'getting-started-drip-irrigation',
-'Drip irrigation is one of the most water-efficient methods available to African smallholder farmers...\n\nKey benefits include:\n- Up to 50% water savings compared to flood irrigation\n- Reduced weed growth\n- Lower incidence of fungal disease\n\nSetting up a basic drip system requires a water source (tank or borehole), a filter, a mainline pipe, and lateral drip lines...\n\nAlways inspect emitters weekly for blockages. Flush the system monthly for best results.',
+'Drip irrigation is one of the most water-efficient methods available to Malaysian smallholder farmers...\n\nKey benefits include:\n- Up to 50% water savings compared to flood irrigation\n- Reduced weed growth\n- Lower incidence of fungal disease\n\nSetting up a basic drip system requires a water source (tank or borehole), a filter, a mainline pipe, and lateral drip lines...\n\nAlways inspect emitters weekly for blockages. Flush the system monthly for best results.',
 'farming_technique', 'published', 142),
 
-(2, 'Understanding Maize Market Prices in East Africa', 'maize-market-prices-east-africa',
-'Maize prices in East Africa fluctuate significantly between harvest and lean seasons. Understanding these patterns can help farmers plan their sales strategically...\n\nTypical price calendar:\n- Post-harvest (April–June): prices are lowest due to glut\n- Mid-year (July–September): prices begin to recover\n- Pre-harvest (November–February): prices peak\n\nFarmers who store maize safely and sell in the January–March window typically earn 30–50% more per bag.\n\nStorage tips: ensure moisture below 13%, use certified grain bags, and apply diatomaceous earth for pest control.',
+(2, 'Understanding Maize Market Prices in Malaysia', 'maize-market-prices-malaysia',
+'Maize prices in Malaysia fluctuate significantly between harvest and lean seasons. Understanding these patterns can help farmers plan their sales strategically...\n\nTypical price calendar:\n- Post-harvest (April–June): prices are lowest due to glut\n- Mid-year (July–September): prices begin to recover\n- Pre-harvest (November–February): prices peak\n\nFarmers who store maize safely and sell in the January–March window typically earn 30–50% more per bag.\n\nStorage tips: ensure moisture below 13%, use certified grain bags, and apply diatomaceous earth for pest control.',
 'market_pricing', 'published', 98),
 
 (1, 'Profitable Broiler Farming for Beginners', 'profitable-broiler-farming-beginners',
@@ -159,7 +164,44 @@ INSERT INTO ARTICLE (author_id, title, slug, content, category, status, views) V
 'livestock', 'published', 205),
 
 (2, 'Soil Testing: Why Every Farmer Should Do It', 'soil-testing-why-every-farmer-should',
-'Soil testing takes the guesswork out of fertiliser application and can save you significant money each season...\n\nA basic soil test measures pH, nitrogen (N), phosphorus (P), and potassium (K).\n\nMost East African soils are acidic (pH 4.5–5.5). Liming to raise pH to 6.0–6.5 dramatically improves nutrient uptake.\n\nHow to take a soil sample:\n1. Collect 15–20 sub-samples from across your field at 20cm depth\n2. Mix thoroughly\n3. Submit a 500g sample to your nearest agricultural lab\n\nCost: typically RM3–RM8 per sample. Results available in 5–7 days.',
+'Soil testing takes the guesswork out of fertiliser application and can save you significant money each season...\n\nA basic soil test measures pH, nitrogen (N), phosphorus (P), and potassium (K).\n\nMost Malaysian soils are acidic (pH 4.5–5.5). Liming to raise pH to 6.0–6.5 dramatically improves nutrient uptake.\n\nHow to take a soil sample:\n1. Collect 15–20 sub-samples from across your field at 20cm depth\n2. Mix thoroughly\n3. Submit a 500g sample to your nearest agricultural lab\n\nCost: typically RM3–RM8 per sample. Results available in 5–7 days.',
 'farming_technique', 'draft', 12);
+
+-- ── USER PREFERENCES ──────────────────────────────────────
+INSERT INTO USER_PREFERENCES (user_id, pref_key, pref_value) VALUES
+(1, 'notify_email', '1'), (1, 'notify_sms', '0'), (1, 'notify_push', '1'), (1, 'theme', 'light'),
+(2, 'notify_email', '1'), (2, 'notify_sms', '1'), (2, 'notify_push', '1'), (2, 'theme', 'light'),
+(3, 'notify_email', '1'), (3, 'notify_sms', '1'), (3, 'notify_push', '0'), (3, 'theme', 'light'),
+(5, 'notify_email', '1'), (5, 'notify_sms', '1'), (5, 'notify_push', '1'), (5, 'theme', 'light'),
+(6, 'notify_email', '1'), (6, 'notify_sms', '0'), (6, 'notify_push', '1'), (6, 'theme', 'dark');
+
+-- ── SEARCH LOG (sample analytics data) ────────────────────
+INSERT INTO SEARCH_LOG (query_term, user_id, result_count, source, created_at) VALUES
+('maize',      5,    3, 'shop', DATE_SUB(NOW(), INTERVAL 5 DAY)),
+('maize',      NULL, 3, 'api',  DATE_SUB(NOW(), INTERVAL 4 DAY)),
+('organic',    5,    2, 'shop', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+('chicks',     6,    1, 'api',  DATE_SUB(NOW(), INTERVAL 3 DAY)),
+('fertiliser', NULL, 1, 'shop', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+('goat',       5,    1, 'shop', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+('tilapia',    6,    1, 'api',  DATE_SUB(NOW(), INTERVAL 1 DAY)),
+('honey',      NULL, 1, 'shop', NOW()),
+('maize',      6,    3, 'shop', NOW()),
+('milk',       5,    1, 'api',  NOW());
+
+-- ── PAGE VIEWS (sample analytics data) ────────────────────
+INSERT INTO PAGE_VIEW (product_id, user_id, created_at) VALUES
+(1,  5,    DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(1,  6,    DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(1,  NULL, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(5,  5,    DATE_SUB(NOW(), INTERVAL 5 DAY)),
+(5,  6,    DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(7,  6,    DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(7,  NULL, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(7,  5,    DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(10, 6,    DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(12, 5,    DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(12, NULL, NOW()),
+(3,  5,    NOW()),
+(9,  6,    NOW());
 
 SET FOREIGN_KEY_CHECKS = 1;

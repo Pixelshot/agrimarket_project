@@ -10,21 +10,27 @@ require_once __DIR__ . '/../config/constants.php';
 
 <!-- Compare Side Panel -->
 <div id="compare-bar" class="compare-panel">
+    <div class="compare-toggle-tab" onclick="toggleComparePanel()">
+        <span id="compare-tab-icon">▶</span>
+    </div>
     <div class="compare-panel-header">
         <span>⚖️ Compare <strong id="compare-count">0</strong> / 4</span>
-        <button class="compare-panel-toggle" onclick="toggleComparePanel()" title="Minimise">−</button>
+        <button class="compare-panel-toggle" onclick="toggleComparePanel()" title="Minimise">✕</button>
     </div>
     <div id="compare-panel-body" class="compare-panel-body">
         <p class="compare-empty-msg">Add products to compare.</p>
     </div>
     <div class="compare-panel-footer">
-        <button class="btn btn-primary btn-sm" style="width:100%" onclick="openCompareModal()">View Full Comparison</button>
-        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:.4rem" onclick="clearCompareList()">✕ Clear All</button>
+        <button class="btn btn-primary btn-sm" style="width:100%" onclick="openCompareModal()">View Full
+            Comparison</button>
+        <button class="btn btn-outline btn-sm" style="width:100%;margin-top:.4rem" onclick="clearCompareList()">✕ Clear
+            All</button>
     </div>
 </div>
 
 <!-- Compare Full Modal -->
-<div id="compare-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal('compare-modal')">
+<div id="compare-modal" class="modal-overlay" style="display:none"
+    onclick="if(event.target===this)closeModal('compare-modal')">
     <div class="modal-box modal-wide">
         <div class="modal-header">
             <h3>Product Comparison</h3>
@@ -55,7 +61,8 @@ require_once __DIR__ . '/../config/constants.php';
                 <h4>Categories</h4>
                 <ul>
                     <?php foreach (AGRI_CATEGORIES as $cat): ?>
-                    <li><a href="<?= BASE_URL ?>/pages/shop.php?category=<?= $cat['slug'] ?>"><?= $cat['name'] ?></a></li>
+                        <li><a href="<?= BASE_URL ?>/pages/shop.php?category=<?= $cat['slug'] ?>"><?= $cat['name'] ?></a>
+                        </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
@@ -78,8 +85,10 @@ require_once __DIR__ . '/../config/constants.php';
 </footer>
 
 <script src="<?= BASE_URL ?>/assets/js/main.js"></script>
-<?php if (!empty($extraJs)): foreach ($extraJs as $js): ?>
-<script src="<?= BASE_URL ?>/assets/js/<?= sanitize($js) ?>"></script>
-<?php endforeach; endif; ?>
+<?php if (!empty($extraJs)):
+    foreach ($extraJs as $js): ?>
+        <script src="<?= BASE_URL ?>/assets/js/<?= sanitize($js) ?>"></script>
+    <?php endforeach; endif; ?>
 </body>
+
 </html>

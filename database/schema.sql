@@ -322,4 +322,55 @@ CREATE INDEX idx_article_status   ON ARTICLE(status);
 CREATE INDEX idx_article_category ON ARTICLE(category);
 CREATE INDEX idx_vendor_approved  ON VENDOR(is_approved);
 
+-- ------------------------------------------------------------
+-- 15. USER_PREFERENCES
+--     Per-user settings stored as key-value pairs.
+--     Keys: notify_email, notify_sms, notify_push, theme
+-- ------------------------------------------------------------
+CREATE TABLE USER_PREFERENCES (
+    pref_id    INT          AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT          NOT NULL,
+    pref_key   VARCHAR(50)  NOT NULL,
+    pref_value VARCHAR(255) NOT NULL DEFAULT '',
+    updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_pref (user_id, pref_key),
+    CONSTRAINT fk_pref_user
+        FOREIGN KEY (user_id) REFERENCES USER(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 16. SEARCH_LOG
+--     Logs every search query for analytics reporting.
+-- ------------------------------------------------------------
+CREATE TABLE SEARCH_LOG (
+    search_id    INT          AUTO_INCREMENT PRIMARY KEY,
+    query_term   VARCHAR(200) NOT NULL,
+    user_id      INT          DEFAULT NULL,
+    result_count INT          NOT NULL DEFAULT 0,
+    source       ENUM('shop','api') NOT NULL DEFAULT 'shop',
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_search_user
+        FOREIGN KEY (user_id) REFERENCES USER(user_id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ------------------------------------------------------------
+-- 17. PAGE_VIEW
+--     Logs product page views for "most visited" reports.
+-- ------------------------------------------------------------
+CREATE TABLE PAGE_VIEW (
+    view_id    INT      AUTO_INCREMENT PRIMARY KEY,
+    product_id INT      NOT NULL,
+    user_id    INT      DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_view_product
+        FOREIGN KEY (product_id) REFERENCES PRODUCT(product_id) ON DELETE CASCADE,
+    CONSTRAINT fk_view_user
+        FOREIGN KEY (user_id) REFERENCES USER(user_id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE INDEX idx_search_term     ON SEARCH_LOG(query_term);
+CREATE INDEX idx_search_created  ON SEARCH_LOG(created_at);
+CREATE INDEX idx_pageview_product ON PAGE_VIEW(product_id);
+CREATE INDEX idx_pageview_created ON PAGE_VIEW(created_at);
+
 SET FOREIGN_KEY_CHECKS = 1;

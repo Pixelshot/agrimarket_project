@@ -5,15 +5,18 @@
 
 require_once __DIR__ . '/../config/database.php';
 
-class Cart {
+class Cart
+{
     private PDO $db;
 
-    public function __construct(PDO $db) {
+    public function __construct(PDO $db)
+    {
         $this->db = $db;
     }
 
     /** Add or increment a product in the cart */
-    public function add(int $userId, int $productId, int $quantity = 1): bool {
+    public function add(int $userId, int $productId, int $quantity = 1): bool
+    {
         $stmt = $this->db->prepare(
             'INSERT INTO CART (user_id, product_id, quantity)
              VALUES (?, ?, ?)
@@ -23,8 +26,10 @@ class Cart {
     }
 
     /** Set exact quantity for a cart item */
-    public function update(int $userId, int $productId, int $quantity): bool {
-        if ($quantity <= 0) return $this->remove($userId, $productId);
+    public function update(int $userId, int $productId, int $quantity): bool
+    {
+        if ($quantity <= 0)
+            return $this->remove($userId, $productId);
         $stmt = $this->db->prepare(
             'UPDATE CART SET quantity = ? WHERE user_id = ? AND product_id = ?'
         );
@@ -32,19 +37,22 @@ class Cart {
     }
 
     /** Remove a single item from the cart */
-    public function remove(int $userId, int $productId): bool {
+    public function remove(int $userId, int $productId): bool
+    {
         $stmt = $this->db->prepare('DELETE FROM CART WHERE user_id = ? AND product_id = ?');
         return $stmt->execute([$userId, $productId]);
     }
 
     /** Clear the entire cart for a user */
-    public function clear(int $userId): bool {
+    public function clear(int $userId): bool
+    {
         $stmt = $this->db->prepare('DELETE FROM CART WHERE user_id = ?');
         return $stmt->execute([$userId]);
     }
 
     /** Get all cart items with product and vendor info */
-    public function getItems(int $userId): array {
+    public function getItems(int $userId): array
+    {
         $stmt = $this->db->prepare(
             'SELECT c.cart_id, c.quantity, c.added_at,
                     p.product_id, p.name, p.price, p.image, p.stock_qty, p.unit,
@@ -61,27 +69,29 @@ class Cart {
     }
 
     /** Calculate cart totals; returns subtotal, tax, shipping, total */
-    public function getTotal(int $userId): array {
-        $items    = $this->getItems($userId);
+    public function getTotal(int $userId): array
+    {
+        $items = $this->getItems($userId);
         $subtotal = array_sum(array_column($items, 'line_total'));
-        $tax      = round($subtotal * TAX_RATE, 2);
+        $tax = round($subtotal * TAX_RATE, 2);
         $shipping = ($subtotal >= FREE_SHIPPING_OVER || $subtotal === 0.0) ? 0.0 : SHIPPING_FEE;
-        $total    = $subtotal + $tax + $shipping;
+        $total = $subtotal + $tax + $shipping;
 
         return [
-            'items'    => $items,
+            'items' => $items,
             'subtotal' => $subtotal,
-            'tax'      => $tax,
+            'tax' => $tax,
             'shipping' => $shipping,
-            'total'    => $total,
-            'count'    => array_sum(array_column($items, 'quantity')),
+            'total' => $total,
+            'count' => count($items),  // distinct items, not total units
         ];
     }
 
     /** Check if cart has any items */
-    public function isEmpty(int $userId): bool {
+    public function isEmpty(int $userId): bool
+    {
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM CART WHERE user_id = ?');
         $stmt->execute([$userId]);
-        return (int)$stmt->fetchColumn() === 0;
+        return (int) $stmt->fetchColumn() === 0;
     }
 }
