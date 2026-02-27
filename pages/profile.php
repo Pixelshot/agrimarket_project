@@ -1,7 +1,13 @@
 <?php
 /**
- * Profile + Notifications — AgriMarket Solutions (Page 9 of 13)
- * Tabs: Profile Edit | Notifications | Saved Preferences
+ * Profile Page
+ * This page lets users manage their account. It has four tabs:
+ * 1. Profile (edit personal info)
+ * 2. Notifications (view and mark as read)
+ * 3. Security (change password)
+ * 4. Settings (notification preferences)
+ *
+ * Each tab has its own POST form that talks to the database through the User class.
  */
 require_once __DIR__ . '/../config/constants.php';
 require_once __DIR__ . '/../config/database.php';
@@ -9,8 +15,10 @@ require_once __DIR__ . '/../includes/auth_check.php';
 require_once __DIR__ . '/../classes/User.php';
 require_once __DIR__ . '/../classes/Notification.php';
 
+// Any logged in user can access their profile
 require_role(['admin', 'staff', 'vendor', 'customer']);
 
+// Set up the database connection and get the current user's data
 $db = Database::getInstance();
 $userObj = new User($db);
 $notifObj = new Notification($db);
@@ -20,7 +28,10 @@ $user = $userObj->getById($uid);
 $success = '';
 $errors = [];
 
-// ── Handle Profile Update ─────────────────────────────────────
+// ── Form Handler: Profile Update ─────────────────────────────
+// This runs when the user submits the profile edit form.
+// It collects the form data, handles the optional image upload,
+// then calls updateProfile() to save everything to the database.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $data = [
         'first_name' => trim($_POST['first_name'] ?? ''),
@@ -29,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
         'address' => trim($_POST['address'] ?? ''),
     ];
 
-    // Handle profile image upload
+    // If the user uploaded a new profile image, try to save it
     if (!empty($_FILES['profile_image']['name'])) {
         try {
             $data['profile_image'] = uploadImage($_FILES['profile_image'], 'avatars');
@@ -38,19 +49,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
         }
     }
 
+    // Only update if there are no errors from the image upload
     if (empty($errors)) {
         $userObj->updateProfile($uid, $data);
-        $user = $userObj->getById($uid);
+        $user = $userObj->getById($uid); // reload the user data so the page shows the new info
         $success = 'Profile updated successfully.';
     }
 }
 
-// ── Handle Password Change ────────────────────────────────────
+// ── Form Handler: Password Change ────────────────────────────
+// This runs when the user submits the password change form.
+// We verify the current password first, then check the new password is valid.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
     $current = $_POST['current_password'] ?? '';
     $new = $_POST['new_password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
 
+    // Validate the password change step by step
     if (!password_verify($current, $user['password_hash'])) {
         $errors[] = 'Current password is incorrect.';
     } elseif (strlen($new) < 8) {
@@ -58,24 +73,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
     } elseif ($new !== $confirm) {
         $errors[] = 'New passwords do not match.';
     } else {
+        // Everything looks good, update the password in the database
         $userObj->changePassword($uid, $new);
         $success = 'Password changed successfully.';
     }
 }
 
-// ── Handle Mark All Notifications Read ───────────────────────
+// ── Form Handler: Mark All Notifications Read ────────────────
+// This runs when the user clicks the "Mark All as Read" button
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_all_read'])) {
     $notifObj->markAllRead($uid);
     redirect(BASE_URL . '/pages/profile.php?tab=notifications');
 }
 
-// Mark single notification read
+// Mark a single notification as read when clicked
 if (isset($_GET['read'])) {
     $notifObj->markRead((int) $_GET['read'], $uid);
     redirect(BASE_URL . '/pages/profile.php?tab=notifications');
 }
 
-// ── Handle Settings Save ──────────────────────────────────────
+// ── Form Handler: Save Settings ──────────────────────────────
+// This runs when the user saves their notification preferences.
+// The preferences get stored in the database through savePreferences().
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
     $prefs = [
         'notify_email' => isset($_POST['notify_email']) ? '1' : '0',
@@ -87,6 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
     $success = 'Settings saved successfully.';
 }
 
+// Figure out which tab is active and load the data we need
 $activeTab = sanitize($_GET['tab'] ?? 'profile');
 $notifications = $notifObj->getAll($uid);
 $userPrefs = $userObj->getPreferences($uid);
@@ -98,7 +118,7 @@ require_once __DIR__ . '/../includes/header.php';
 <section class="profile-section">
     <h1>My Account</h1>
 
-    <!-- Tabs -->
+    <!-- Tab navigation -->
     <div class="tab-nav">
         <a href="?tab=profile" class="tab-btn <?= $activeTab === 'profile' ? 'active' : '' ?>">👤 Profile</a>
         <a href="?tab=notifications" class="tab-btn <?= $activeTab === 'notifications' ? 'active' : '' ?>">
@@ -112,6 +132,7 @@ require_once __DIR__ . '/../includes/header.php';
         <a href="?tab=settings" class="tab-btn <?= $activeTab === 'settings' ? 'active' : '' ?>">⚙️ Settings</a>
     </div>
 
+    <!-- Show success or error messages -->
     <?php if ($success): ?>
         <div class="alert alert-success"><span class="banner-icon">✓</span><span
                 class="banner-body"><?= sanitize($success) ?></span></div><?php endif; ?>
@@ -122,7 +143,7 @@ require_once __DIR__ . '/../includes/header.php';
             </span></div>
     <?php endif; ?>
 
-    <!-- Profile Tab -->
+    <!-- Profile Edit Tab -->
     <?php if ($activeTab === 'profile'): ?>
         <div class="profile-card">
             <div class="profile-avatar-section">
@@ -137,6 +158,7 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             </div>
 
+            <!-- Profile edit form that POSTs back to this same page -->
             <form method="POST" enctype="multipart/form-data" class="profile-form">
                 <div class="form-row">
                     <div class="form-group">
@@ -169,7 +191,7 @@ require_once __DIR__ . '/../includes/header.php';
             </form>
         </div>
 
-        <!-- Security Tab -->
+        <!-- Security Tab (Password Change Form) -->
     <?php elseif ($activeTab === 'security'): ?>
         <div class="profile-card">
             <h3>Change Password</h3>
@@ -208,10 +230,12 @@ require_once __DIR__ . '/../includes/header.php';
                 <p class="empty-state">No notifications yet.</p>
             <?php else: ?>
                 <div class="notifications-list">
+                    <!-- Loop through each notification and display it -->
                     <?php foreach ($notifications as $notif): ?>
                         <div class="notif-item <?= $notif['is_read'] ? 'read' : 'unread' ?>">
                             <div class="notif-icon">
                                 <?php
+                                // Pick an icon based on the notification type
                                 $icons = [
                                     'order_update' => '📦',
                                     'low_stock' => '⚠️',

@@ -1,7 +1,8 @@
 <?php
 /**
- * Admin Class — extends User
- * AgriMarket Solutions
+ * Admin Class (extends User)
+ * Handles everything an admin can do: viewing stats, managing users,
+ * approving vendors, moderating reviews, and generating reports.
  */
 
 require_once __DIR__ . '/User.php';
@@ -11,44 +12,52 @@ class Admin extends User
 
     // ── Dashboard Stats ───────────────────────────────────────
 
-    /** Returns key platform statistics for the admin dashboard */
+    /**
+     * Gather all the key stats for the admin dashboard.
+     * Returns a multidimensional array with user counts by role,
+     * order totals, revenue, product count, and pending items.
+     */
     public function getStats(): array
     {
         $stats = [];
 
-        // Total users by role (multidimensional array result)
+        // Count users grouped by role and store as an associative array
+        // This builds a multidimensional result like ['admin' => 1, 'vendor' => 5, ...]
         $stmt = $this->db->query(
             "SELECT role, COUNT(*) AS total FROM USER GROUP BY role"
         );
         $byRole = [];
         foreach ($stmt->fetchAll() as $row) {
+            // Each row becomes a key value pair in the $byRole array
             $byRole[$row['role']] = (int) $row['total'];
         }
         $stats['users_by_role'] = $byRole;
+
+        // Use array_sum() to add up all the role counts into one total
         $stats['total_users'] = array_sum($byRole);
 
-        // Orders
+        // Count all orders and how many are still pending
         $stats['total_orders'] = (int) $this->db->query("SELECT COUNT(*) FROM `ORDER`")->fetchColumn();
         $stats['pending_orders'] = (int) $this->db->query(
             "SELECT COUNT(*) FROM `ORDER` WHERE status = 'pending'"
         )->fetchColumn();
 
-        // Revenue
+        // Total revenue from all completed payments
         $stats['total_revenue'] = (float) $this->db->query(
             "SELECT COALESCE(SUM(amount),0) FROM PAYMENT WHERE status = 'completed'"
         )->fetchColumn();
 
-        // Products
+        // Count active products
         $stats['total_products'] = (int) $this->db->query(
             "SELECT COUNT(*) FROM PRODUCT WHERE is_active = 1"
         )->fetchColumn();
 
-        // Pending vendor approvals
+        // Count vendors waiting for approval
         $stats['pending_vendors'] = (int) $this->db->query(
             "SELECT COUNT(*) FROM VENDOR WHERE is_approved = 0"
         )->fetchColumn();
 
-        // Pending reviews
+        // Count reviews waiting for moderation
         $stats['pending_reviews'] = (int) $this->db->query(
             "SELECT COUNT(*) FROM REVIEW WHERE status = 'pending'"
         )->fetchColumn();
@@ -58,16 +67,22 @@ class Admin extends User
 
     // ── User Management ───────────────────────────────────────
 
-    /** Return paginated user list with optional role/search filter */
+    /**
+     * Get a list of users with optional filters for role and search term.
+     * Results are paginated so we don't load everything at once.
+     */
     public function getUsers(int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $where = ['1=1'];
         $params = [];
 
+        // If a role filter was provided, add it to the WHERE clause
         if (!empty($filters['role'])) {
             $where[] = 'role = ?';
             $params[] = $filters['role'];
         }
+
+        // If there's a search term, look for it in both username and email
         if (!empty($filters['search'])) {
             $where[] = '(username LIKE ? OR email LIKE ?)';
             $like = '%' . $filters['search'] . '%';
@@ -75,6 +90,7 @@ class Admin extends User
             $params[] = $like;
         }
 
+        // Build the final query with LIMIT and OFFSET for pagination
         $sql = 'SELECT * FROM USER WHERE ' . implode(' AND ', $where)
             . ' ORDER BY created_at DESC LIMIT ? OFFSET ?';
         $params[] = $perPage;
@@ -85,16 +101,17 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Toggle a user's active status */
+    /** Turn a user's account on or off. */
     public function setUserActive(int $userId, bool $active): bool
     {
         $stmt = $this->db->prepare('UPDATE USER SET is_active = ? WHERE user_id = ?');
         return $stmt->execute([(int) $active, $userId]);
     }
 
-    /** Change a user's role */
+    /** Change what role a user has (admin, staff, vendor, or customer). */
     public function changeUserRole(int $userId, string $role): bool
     {
+        // Only allow valid roles from our ROLES constant
         if (!in_array($role, ROLES))
             return false;
         $stmt = $this->db->prepare('UPDATE USER SET role = ? WHERE user_id = ?');
@@ -103,7 +120,7 @@ class Admin extends User
 
     // ── Vendor Management ─────────────────────────────────────
 
-    /** Return vendors pending approval */
+    /** Get all vendors that are still waiting to be approved. */
     public function getPendingVendors(): array
     {
         $stmt = $this->db->query(
@@ -114,7 +131,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Return all vendors */
+    /** Get every vendor, approved ones first. */
     public function getAllVendors(): array
     {
         $stmt = $this->db->query(
@@ -125,7 +142,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Approve or reject a vendor */
+    /** Approve or reject a vendor application. */
     public function setVendorApproval(int $vendorId, bool $approve): bool
     {
         $stmt = $this->db->prepare('UPDATE VENDOR SET is_approved = ? WHERE vendor_id = ?');
@@ -135,8 +152,9 @@ class Admin extends User
     // ── Reports ───────────────────────────────────────────────
 
     /**
-     * Sales report: returns multidimensional array of daily sales
-     * within a date range.
+     * Generate a sales report for a given date range.
+     * Returns a 2D array where each row contains the date,
+     * how many orders were placed, and the total revenue for that day.
      */
     public function generateSalesReport(string $startDate, string $endDate): array
     {
@@ -154,7 +172,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Top-selling products */
+    /** Get the top selling products ranked by how many units were sold. */
     public function getTopProducts(int $limit = 10): array
     {
         $stmt = $this->db->prepare(
@@ -171,7 +189,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Revenue by category */
+    /** Show how much revenue each product category has brought in. */
     public function getRevenueByCategory(): array
     {
         $stmt = $this->db->query(
@@ -187,7 +205,7 @@ class Admin extends User
 
     // ── Article Management ────────────────────────────────────
 
-    /** Get all articles for admin management view */
+    /** Get all articles along with the author's name for the admin view. */
     public function getAllArticles(): array
     {
         $stmt = $this->db->query(
@@ -198,14 +216,14 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Toggle article publish status */
+    /** Publish, unpublish, or change the status of an article. */
     public function setArticleStatus(int $articleId, string $status): bool
     {
         $stmt = $this->db->prepare('UPDATE ARTICLE SET status = ? WHERE article_id = ?');
         return $stmt->execute([$status, $articleId]);
     }
 
-    /** Delete an article */
+    /** Delete an article permanently from the database. */
     public function deleteArticle(int $articleId): bool
     {
         $stmt = $this->db->prepare('DELETE FROM ARTICLE WHERE article_id = ?');
@@ -214,7 +232,7 @@ class Admin extends User
 
     // ── Review Moderation ─────────────────────────────────────
 
-    /** Get pending reviews */
+    /** Get all reviews that are waiting to be approved or rejected. */
     public function getPendingReviews(): array
     {
         $stmt = $this->db->query(
@@ -231,7 +249,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Approve or reject a review */
+    /** Approve or reject a review. */
     public function moderateReview(int $reviewId, string $status): bool
     {
         $stmt = $this->db->prepare("UPDATE REVIEW SET status = ? WHERE review_id = ?");
@@ -240,7 +258,7 @@ class Admin extends User
 
     // ── Staff Tasks ───────────────────────────────────────────
 
-    /** Assign a task to a staff member */
+    /** Create a new task and assign it to a staff member. */
     public function assignTask(array $data): int
     {
         $stmt = $this->db->prepare(
@@ -258,7 +276,7 @@ class Admin extends User
         return (int) $this->db->lastInsertId();
     }
 
-    /** Get all staff for task assignment dropdown */
+    /** Get a list of all active staff members for the task assignment dropdown. */
     public function getStaffList(): array
     {
         $stmt = $this->db->query(
@@ -267,9 +285,9 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    // ── Search & Page View Analytics ─────────────────────────
+    // ── Search and Page View Analytics ───────────────────────
 
-    /** Most searched terms (from SEARCH_LOG) */
+    /** Get the most searched terms on the platform, ranked by frequency. */
     public function getMostSearched(int $limit = 10): array
     {
         $stmt = $this->db->prepare(
@@ -284,7 +302,7 @@ class Admin extends User
         return $stmt->fetchAll();
     }
 
-    /** Most viewed product pages (from PAGE_VIEW) */
+    /** Get the most viewed product pages, ranked by view count. */
     public function getMostViewedProducts(int $limit = 10): array
     {
         $stmt = $this->db->prepare(

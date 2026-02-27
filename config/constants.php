@@ -1,10 +1,12 @@
 <?php
 /**
- * Application Constants — AgriMarket Solutions
- * All app-wide constants, arrays, and configuration values.
+ * Application Constants
+ * This file holds all the app-wide settings, fixed values, and arrays
+ * that we reuse across the whole project. Think of it as the central config.
  */
 
 // ── Site Identity ────────────────────────────────────────────
+// Basic info about the site like its name, tagline, and contact details
 define('SITE_NAME', 'AgriMarket Solutions');
 define('SITE_TAGLINE', 'Your Digital Agricultural Marketplace');
 define('SITE_VERSION', '1.0.0');
@@ -12,6 +14,7 @@ define('SITE_EMAIL', 'support@agrimarket.example.com');
 define('SITE_PHONE', '+60 (755) 2525-AGRI');
 
 // ── University Footer ────────────────────────────────────────
+// Disclaimer text shown in the footer since this is a coursework project
 define(
     'FOOTER_DISCLAIMER',
     'AgriMarket Solutions is a fictitious business created for academic purposes only. ' .
@@ -20,13 +23,17 @@ define(
 define('COURSE_NAME', 'Web Application Development');
 
 // ── Paths ────────────────────────────────────────────────────
+// URL and directory paths used for navigation and file uploads
 define('BASE_URL', 'http://localhost:8000');
 define('UPLOAD_DIR', __DIR__ . '/../uploads/');
 define('UPLOAD_URL', BASE_URL . '/uploads/');
-define('MAX_FILE_SIZE', 5 * 1024 * 1024); // 5 MB
+define('MAX_FILE_SIZE', 5 * 1024 * 1024); // 5 MB in bytes
 
-// ── Allowed upload types ─────────────────────────────────────
+// ── Allowed Upload Types ─────────────────────────────────────
+// MIME types we accept for image uploads (array of strings)
 define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+
+// MIME types we accept for CSV file uploads (array of strings)
 define('ALLOWED_CSV_TYPES', [
     'text/csv',
     'text/plain',
@@ -34,26 +41,31 @@ define('ALLOWED_CSV_TYPES', [
     'application/vnd.ms-excel'
 ]);
 
-// ── Tax & Pricing ────────────────────────────────────────────
-define('TAX_RATE', 0.06);  // 6%
-define('FREE_SHIPPING_OVER', 100.00);
-define('SHIPPING_FEE', 8.50);
-define('LOW_STOCK_THRESHOLD', 10);
-define('CURRENCY_SYMBOL', 'RM');
-define('MAX_UPLOAD_SIZE', 5 * 1024 * 1024); // 5 MB (alias for MAX_FILE_SIZE)
+// ── Tax and Pricing ──────────────────────────────────────────
+// These are float and integer constants used in price calculations
+define('TAX_RATE', 0.06);              // 6% tax rate (float)
+define('FREE_SHIPPING_OVER', 100.00);  // orders above RM100 get free shipping (float)
+define('SHIPPING_FEE', 8.50);          // flat shipping fee if under the threshold (float)
+define('LOW_STOCK_THRESHOLD', 10);     // warn vendors when stock drops below this (integer)
+define('CURRENCY_SYMBOL', 'RM');       // Malaysian Ringgit symbol (string)
+define('MAX_UPLOAD_SIZE', 5 * 1024 * 1024); // same as MAX_FILE_SIZE, kept as an alias
 
 // ── Pagination ───────────────────────────────────────────────
+// How many items to show per page on different listing pages (integers)
 define('PRODUCTS_PER_PAGE', 12);
 define('ORDERS_PER_PAGE', 10);
 define('ARTICLES_PER_PAGE', 9);
 
-// ── Max product comparison ───────────────────────────────────
+// ── Max Product Comparison ───────────────────────────────────
+// Users can compare up to this many products side by side (integer)
 define('MAX_COMPARE_ITEMS', 4);
 
 // ── User Roles (1D array) ────────────────────────────────────
+// Simple flat array listing all the possible roles a user can have
 const ROLES = ['admin', 'staff', 'vendor', 'customer'];
 
-// ── Order Statuses (1D array) ────────────────────────────────
+// ── Order Statuses (associative array) ───────────────────────
+// Maps the internal status key to a human readable label
 const ORDER_STATUSES = [
     'pending' => 'Pending',
     'processing' => 'Processing',
@@ -64,7 +76,8 @@ const ORDER_STATUSES = [
     'refunded' => 'Refunded',
 ];
 
-// ── Payment Methods (1D array) ───────────────────────────────
+// ── Payment Methods (associative array) ──────────────────────
+// All the payment options available at checkout
 const PAYMENT_METHODS = [
     'credit_card' => 'Credit Card',
     'debit_card' => 'Debit Card',
@@ -74,7 +87,8 @@ const PAYMENT_METHODS = [
 ];
 
 // ── Agricultural Product Categories (multidimensional array) ─
-// Each entry: name, slug, description, subcategories[]
+// Each category has a name, slug, description, and an array of subcategories.
+// This makes it a nested (2D) array since each entry contains another array inside it.
 const AGRI_CATEGORIES = [
     [
         'name' => 'Livestock',
@@ -137,6 +151,8 @@ const AGRI_CATEGORIES = [
 ];
 
 // ── Subscription Tiers (multidimensional array) ──────────────
+// Each tier has a price, product limit, commission rate, and a list of features.
+// This is another example of a nested array with multiple data types inside.
 const SUBSCRIPTION_TIERS = [
     'basic' => [
         'price' => 0.00,
@@ -159,9 +175,11 @@ const SUBSCRIPTION_TIERS = [
 ];
 
 // ── Task Priorities (1D array) ───────────────────────────────
+// Simple flat array of priority levels for staff tasks
 const TASK_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
-// ── Article Categories (1D array) ────────────────────────────
+// ── Article Categories (associative array) ───────────────────
+// Maps internal keys to display names for knowledge hub articles
 const ARTICLE_CATEGORIES = [
     'farming_technique' => 'Farming Techniques',
     'market_pricing' => 'Market Pricing',

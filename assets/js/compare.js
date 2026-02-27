@@ -65,7 +65,7 @@ function updateCompareBar(count, ids) {
         refreshPanelItems(ids);
     } else {
         const body = document.getElementById('compare-panel-body');
-        if (body) body.innerHTML = '<p class="compare-empty-msg">Add products to compare.</p>';
+        if (body) body.innerHTML = '<p class="compare-empty-msg">Add at least 2 products to make a comparison.</p>';
     }
 
     document.querySelectorAll('[data-compare-btn]').forEach(function (btn) {

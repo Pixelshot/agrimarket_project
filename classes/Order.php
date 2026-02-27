@@ -5,10 +5,12 @@
 
 require_once __DIR__ . '/../config/database.php';
 
-class Order {
+class Order
+{
     private PDO $db;
 
-    public function __construct(PDO $db) {
+    public function __construct(PDO $db)
+    {
         $this->db = $db;
     }
 
@@ -16,7 +18,8 @@ class Order {
      * Create a new order from cart contents.
      * Returns the new order_id.
      */
-    public function create(int $customerId, array $cartItems, float $total, string $shippingAddr, string $notes = ''): int {
+    public function create(int $customerId, array $cartItems, float $total, string $shippingAddr, string $notes = ''): int
+    {
         $this->db->beginTransaction();
         try {
             // Insert order
@@ -25,7 +28,7 @@ class Order {
                  VALUES (?, ?, ?, ?)'
             );
             $stmt->execute([$customerId, $total, $shippingAddr, $notes]);
-            $orderId = (int)$this->db->lastInsertId();
+            $orderId = (int) $this->db->lastInsertId();
 
             // Insert order items
             $itemStmt = $this->db->prepare(
@@ -55,19 +58,25 @@ class Order {
     }
 
     /** Update order status and log the change */
-    public function updateStatus(int $orderId, string $status, string $note, int $updatedBy): bool {
+    public function updateStatus(int $orderId, string $status, string $note = '', int $updatedBy = 0): bool
+    {
         $stmt = $this->db->prepare(
             "UPDATE `ORDER` SET status = ? WHERE order_id = ?"
         );
         $ok = $stmt->execute([$status, $orderId]);
         if ($ok) {
-            $this->addTracking($orderId, $status, $note, $updatedBy);
+            try {
+                $this->addTracking($orderId, $status, $note, $updatedBy);
+            } catch (Throwable $e) {
+                // Tracking failure should not roll back the status update
+            }
         }
         return $ok;
     }
 
     /** Add a tracking entry */
-    private function addTracking(int $orderId, string $status, string $note, int $updatedBy): void {
+    private function addTracking(int $orderId, string $status, string $note, int $updatedBy): void
+    {
         $this->db->prepare(
             'INSERT INTO ORDER_TRACKING (order_id, status, note, updated_by)
              VALUES (?, ?, ?, ?)'
@@ -75,11 +84,13 @@ class Order {
     }
 
     /** Get a single order by ID */
-    public function getById(int $orderId): array|false {
+    public function getById(int $orderId): array|false
+    {
         $stmt = $this->db->prepare('SELECT * FROM `ORDER` WHERE order_id = ?');
         $stmt->execute([$orderId]);
         $order = $stmt->fetch();
-        if (!$order) return false;
+        if (!$order)
+            return false;
 
         // Items
         $stmt = $this->db->prepare(
@@ -106,7 +117,8 @@ class Order {
     }
 
     /** Get orders by customer */
-    public function getByCustomer(int $customerId, int $page = 1, int $perPage = 10): array {
+    public function getByCustomer(int $customerId, int $page = 1, int $perPage = 10): array
+    {
         $offset = ($page - 1) * $perPage;
         $stmt = $this->db->prepare(
             'SELECT o.*, p.status AS payment_status, p.method AS payment_method
@@ -120,11 +132,12 @@ class Order {
     }
 
     /** Get orders for a vendor */
-    public function getByVendor(int $vendorId, string $status = ''): array {
+    public function getByVendor(int $vendorId, string $status = ''): array
+    {
         $params = [$vendorId];
-        $extra  = '';
+        $extra = '';
         if ($status !== '') {
-            $extra    = " AND o.status = ?";
+            $extra = " AND o.status = ?";
             $params[] = $status;
         }
         $stmt = $this->db->prepare(
@@ -140,18 +153,21 @@ class Order {
         return $stmt->fetchAll();
     }
 
-    /** Cancel an order (only if still pending/processing) */
-    public function cancel(int $orderId, int $userId): bool {
+    /** Cancel an order — verifies ownership and that it is still cancellable */
+    public function cancel(int $orderId, int $userId): bool
+    {
         $stmt = $this->db->prepare(
-            "SELECT status FROM `ORDER` WHERE order_id = ?"
+            "SELECT status FROM `ORDER` WHERE order_id = ? AND customer_id = ?"
         );
-        $stmt->execute([$orderId]);
+        $stmt->execute([$orderId, $userId]);
         $current = $stmt->fetchColumn();
-        if (!in_array($current, ['pending', 'processing'])) return false;
-        return $this->updateStatus($orderId, 'cancelled', 'Cancelled by user', $userId);
+        if (!$current || !in_array($current, ['pending', 'processing']))
+            return false;
+        return $this->updateStatus($orderId, 'cancelled', 'Cancelled by customer', $userId);
     }
 
-    public function getItems(int $orderId): array {
+    public function getItems(int $orderId): array
+    {
         $stmt = $this->db->prepare(
             "SELECT oi.*, p.name AS product_name, p.image
              FROM ORDER_ITEM oi
@@ -162,7 +178,8 @@ class Order {
         return $stmt->fetchAll();
     }
 
-    public function getTracking(int $orderId): array {
+    public function getTracking(int $orderId): array
+    {
         $stmt = $this->db->prepare(
             "SELECT ot.*, u.username AS updated_by_name
              FROM ORDER_TRACKING ot

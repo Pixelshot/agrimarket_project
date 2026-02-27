@@ -18,7 +18,7 @@ require_once __DIR__ . '/../config/constants.php';
         <button class="compare-panel-toggle" onclick="toggleComparePanel()" title="Minimise">✕</button>
     </div>
     <div id="compare-panel-body" class="compare-panel-body">
-        <p class="compare-empty-msg">Add products to compare.</p>
+        <p class="compare-empty-msg">Add at least 2 products to make a comparison.</p>
     </div>
     <div class="compare-panel-footer">
         <button class="btn btn-primary btn-sm" style="width:100%" onclick="openCompareModal()">View Full
